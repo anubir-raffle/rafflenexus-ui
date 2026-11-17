@@ -67,7 +67,7 @@ export interface WizardProps<V extends Values = Values> {
   header?: (values: V) => ReactNode;
   /** Above the card, e.g. `<WizardDeadline … />`. */
   notice?: (values: V) => ReactNode;
-  /** Button labels. Defaults: Back, Next, Review, Submit, Complete form (v1.5: Prev, Next, Review, Submit, Complete Form). */
+  /** Button labels. Defaults: Back, Next, Review, Submit, Complete form (v1.5: Prev, Next, Review, Submit!, Complete Form). */
   backLabel?: string;
   nextLabel?: string;
   reviewLabel?: string;
@@ -246,7 +246,7 @@ export function WizardSteps({ steps, current, onSelect, label = 'Form steps', la
  */
 function WizardRoot<V extends Values = Values>({
   onSubmit, initialValues, onSave, lastSaved, isSaving, disabledAll, isQaPage, briefStatus, mutators, header, notice,
-  backLabel: backProp, nextLabel = 'Next', reviewLabel = 'Review', submitLabel = 'Submit', completeLabel: completeProp, savingLabel: savingProp, lastSavedLabel: savedProp,
+  backLabel: backProp, nextLabel = 'Next', reviewLabel = 'Review', submitLabel: submitProp, completeLabel: completeProp, savingLabel: savingProp, lastSavedLabel: savedProp,
   onReviewBlocked, reviewUnlocked = false, celebrate = false, isSubmitBlocked = swalOpen, stepsLabel = 'Form steps', layout = 'v1', aside, railLabel = 'Setup form', toolbar, preview, className, children,
   previewToggle = true, defaultPreviewHidden = false, previewHidden, onPreviewHiddenChange, hidePreviewLabel = 'Hide preview', showPreviewLabel = 'Show preview',
 }: WizardProps<V>) {
@@ -254,6 +254,7 @@ function WizardRoot<V extends Values = Values>({
   const v15 = layout === 'v1.5';
   const backLabel = backProp ?? (v15 ? 'Prev' : 'Back');
   const completeLabel = completeProp ?? (v15 ? 'Complete Form' : 'Complete form');
+  const submitLabel = submitProp ?? (v15 ? 'Submit!' : 'Submit');
   const savingLabel = savingProp ?? (v15 ? 'Saving....' : 'Saving…');
   const lastSavedLabel = savedProp ?? (v15 ? 'last saved' : 'Last saved');
   const [celebrating, setCelebrating] = useState(false);
@@ -409,7 +410,7 @@ function WizardRoot<V extends Values = Values>({
               ) : isQaPage && Number(briefStatus) === 2 ? (
                 <Button className="rnc-wizard-complete" startIcon="check-circle" disabled={submitOff} loading={submitting} onClick={() => submit()}>{completeLabel}</Button>
               ) : !isQaPage && !disabledAll ? (
-                <Button className="rnc-wizard-submit" disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
+                <Button className="rnc-wizard-submit" startIcon={v15 ? 'check' : undefined} disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
               ) : null}
             </div>
           </div>

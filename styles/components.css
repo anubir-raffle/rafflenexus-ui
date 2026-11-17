@@ -840,6 +840,113 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
   .rnc-wizard.is-v2 .rnc-wizard-section-body { padding: 20px 16px; }
   .rnc-wizard-page-title { font-size: 25px; }
 }
+/* Wizard, 1.5 layout (layout="v1.5"): Builder 1.5, the live Raffle Builder as it is today, read on 2026-11-17 (its top bar, card,
+   step bar, words and buttons), to improve in small steps. Its own colours and the system font on purpose: release 1 looks exactly
+   like the app it replaces. Everything is scoped to .is-v15, so v1 and v2 never change. */
+.rnc-wizard.is-v15 {
+  --v15-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  --v15-ink: #4b4a4a; --v15-muted: rgba(33, 37, 41, .75); --v15-label: #6d6d6d; --v15-blue: #149eed; --v15-red: #e44d5c;
+  --v15-green: #63e44d; --v15-grey: #d1d3d7; --v15-black: #202020; --v15-dark: #212529;
+  width: 100%; max-width: min(100%, 1176px); margin-inline: auto; gap: 0; font-family: var(--v15-font); color: #212529;
+}
+/* QA top bar: grey, full width, stays at the top. In the page's flow, so on phones it makes room for itself instead of covering
+   the raffle's name (Miguel, 2026-11-17: "sure fix it"). The box-shadow paints the full width without a sideways scroll. */
+.rnc-wizard.is-v15 .rnc-wizard-topbar {
+  position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; align-items: center; gap: 10px .7rem; box-sizing: border-box;
+  min-height: 62px; margin-bottom: 18px; padding: 12px 0; background: rgb(113, 108, 108); color: #fff;
+  box-shadow: 0 0 0 100vmax rgb(113, 108, 108); clip-path: inset(0 -100vmax); font: 400 15.2px/1 var(--v15-font);
+}
+.rnc-wizard.is-v15 .rnc-wizard-back { display: grid; place-items: center; width: 32px; height: 32px; margin-right: calc(.75rem - .7rem); border: 0; border-radius: 8px; background: none; color: #fff; cursor: pointer; transition: background-color .2s ease; }
+.rnc-wizard.is-v15 .rnc-wizard-back:hover { background: rgba(255, 255, 255, .12); }
+.rnc-wizard.is-v15 .rnc-wizard-back .rnc-icon { width: 22px; height: 22px; }
+.rnc-wizard.is-v15 .rnc-wizard-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .7rem; margin-left: auto; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-status { height: 32px; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px; font: 700 14.4px/1 var(--v15-font); letter-spacing: -.006em; color: #444; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-status.is-review { background: #ffc363; border-color: #e2c173; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-status.is-success { background: #97f587; border-color: #8fe192; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-status.is-progress { background: #9ae9ef; border-color: #8ad3d8; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn { --btn-h: 38px; gap: .5rem; padding: 7.2px 14.4px; border: 0; border-radius: 8px; font: 500 15.2px/1 var(--v15-font); }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn .rnc-icon { width: 20px; height: 20px; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn-primary { background: var(--v15-blue); color: #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn-secondary { background: var(--v15-grey); color: #000; font-weight: 400; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn.is-complete { background: var(--v15-green); color: #0d1116; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-avatar { box-shadow: 0 0 0 3px #fff; }
+/* Deadline: right-aligned above the card, grey, the date in bold; overdue reads PAST DUE in red. No icon, as live. */
+.rnc-wizard.is-v15 .rnc-wizard-notice { margin-bottom: .5rem; font: 500 16px/24px var(--v15-font); letter-spacing: .01em; }
+.rnc-wizard.is-v15 .rnc-wizard-deadline { gap: 4px; color: #6c757d; }
+.rnc-wizard.is-v15 .rnc-wizard-deadline .rnc-icon, .rnc-wizard.is-v15 .rnc-wizard-overdue { display: none; }
+.rnc-wizard.is-v15 .rnc-wizard-deadline strong { color: inherit; }
+.rnc-wizard.is-v15 .rnc-wizard-deadline.is-overdue, .rnc-wizard.is-v15 .rnc-wizard-deadline.is-overdue strong { color: #dc3545; }
+.rnc-wizard.is-v15 .rnc-wizard-deadline.is-overdue strong { text-transform: uppercase; }
+/* Card: white, 12px corners, a hairline and a soft grey glow. */
+.rnc-wizard.is-v15 .rnc-wizard-card { overflow: hidden; border: 1px solid #e4e5e7; border-radius: 12px; background: #fff; box-shadow: 0 0 15px rgba(176, 173, 173, .66); }
+.rnc-wizard.is-v15 .rnc-wizard-head { flex-wrap: nowrap; gap: 16px; padding: 16px 1.5rem; }
+.rnc-wizard.is-v15 .rnc-wizard-titles { position: relative; padding-left: 38px; }
+.rnc-wizard.is-v15 .rnc-wizard-titles::before {
+  content: ""; position: absolute; top: -3px; left: 0; width: 30px; height: 30px; background: var(--v15-blue);
+  -webkit-mask: var(--v15-check-square) center / contain no-repeat; mask: var(--v15-check-square) center / contain no-repeat;
+  --v15-check-square: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11l3 3l8 -8'/%3E%3Cpath d='M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9'/%3E%3C/svg%3E");
+}
+.rnc-wizard.is-v15 .rnc-wizard-title { margin: 0 0 .4rem; font: 700 1.5rem/1 var(--v15-font); letter-spacing: -.021em; color: var(--v15-ink); }
+.rnc-wizard.is-v15 .rnc-wizard-subtitle { margin: 0; font: 500 16px/18px var(--v15-font); color: var(--v15-muted); }
+.rnc-wizard.is-v15 .rnc-wizard-logos { flex: none; gap: 0; padding-block: 0; }
+.rnc-wizard.is-v15 .rnc-wizard-logos img { height: 50px; max-width: 180px; }
+.rnc-wizard.is-v15 .rnc-wizard-logos img + img { margin-left: 12px; padding-left: 12px; border-left: 1px solid #e8e6e6; }
+.rnc-wizard.is-v15 .rnc-wizard-progress { display: none; }
+/* Step bar: a pale strip, the steps spread edge to edge, a 25px circle over an uppercase name, a short bar under the current one. */
+.rnc-wizard.is-v15 .rnc-wizard-steps { --steps-bg: #f9fafb; }
+.rnc-wizard.is-v15 .rnc-wizard-steps ol { justify-content: space-between; gap: 0; min-width: 100%; box-sizing: border-box; padding: 0 1rem; }
+.rnc-wizard.is-v15 .rnc-wizard-steps li { flex: 0 0 110px; min-width: 110px; }
+.rnc-wizard.is-v15 .rnc-wizard-steps li::before { display: none; }
+.rnc-wizard.is-v15 .rnc-wizard-step { gap: 10px; height: 90px; padding: 20px 0 0; border-radius: 0; color: var(--v15-label); font: 700 .8rem/1 var(--v15-font); letter-spacing: .16px; text-transform: uppercase; }
+.rnc-wizard.is-v15 .rnc-wizard-step:hover, .rnc-wizard.is-v15 .rnc-wizard-step.is-locked:hover { background: none; }
+.rnc-wizard.is-v15 .rnc-wizard-step:hover .rnc-wizard-step-name { color: var(--v15-ink); }
+.rnc-wizard.is-v15 .rnc-wizard-step-name { transition: color .2s ease; }
+.rnc-wizard.is-v15 .rnc-wizard-step[aria-current="step"] { color: var(--v15-label); font-weight: 700; }
+.rnc-wizard.is-v15 .rnc-wizard-step::after { bottom: 10px; width: 50px; height: 5px; margin-left: -25px; border-radius: 31px; }
+.rnc-wizard.is-v15 .rnc-wizard-step[aria-current="step"]::after { background: var(--v15-blue); }
+.rnc-wizard.is-v15 .rnc-wizard-step-dot { width: 25px; height: 25px; background: #f4f4f4; color: #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-step-dot .rnc-icon { width: 16px; height: 16px; stroke: currentColor; stroke-width: 10; }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-complete .rnc-wizard-step-dot { background: var(--v15-blue); color: #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-incomplete, .rnc-wizard.is-v15 .rnc-wizard-step.is-incomplete:hover .rnc-wizard-step-name { color: var(--v15-red); }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-incomplete .rnc-wizard-step-dot { background: var(--v15-red); color: #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-incomplete[aria-current="step"]::after { background: var(--v15-red); }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-review .rnc-wizard-step-dot { background: var(--v15-dark); color: #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-step.is-locked { color: var(--v15-label); cursor: pointer; }
+/* Step content: 2rem around it; section titles as the app's h5 (sub-1, sub-2 smaller), the explainer under them. */
+.rnc-wizard.is-v15 .rnc-wizard-body { padding: 2rem; }
+.rnc-wizard.is-v15 .rnc-wizard-section + .rnc-wizard-section { margin-top: 2rem; }
+.rnc-wizard.is-v15 .rnc-wizard-section-head { min-height: 0; margin-top: 10px; }
+.rnc-wizard.is-v15 .rnc-wizard-section-title { font: 700 1.5rem/1.2 var(--v15-font); letter-spacing: -.006em; color: var(--v15-ink); }
+.rnc-wizard.is-v15 .rnc-wizard-section.is-md .rnc-wizard-section-title { font-size: 1.1rem; }
+.rnc-wizard.is-v15 .rnc-wizard-section.is-sm .rnc-wizard-section-title { font-size: .95rem; color: #888; }
+.rnc-wizard.is-v15 .rnc-wizard-section-desc { max-width: none; margin-top: 4px; font: 500 14.4px/1.2 var(--v15-font); color: #555; }
+.rnc-wizard.is-v15 .rnc-wizard-section-body { gap: 16px; margin-top: 16px; }
+/* Footer: a faint band, the save status on the left; Prev and Next light grey, Review and Submit! near-black, Complete Form green. */
+.rnc-wizard.is-v15 .rnc-wizard-foot { padding: 20px 35px; border-radius: 0; background: rgba(33, 37, 41, .03); }
+.rnc-wizard.is-v15 .rnc-wizard-save { gap: .5rem; font: 500 12.8px/1.5 var(--v15-font); letter-spacing: .01em; color: var(--v15-muted); }
+.rnc-wizard.is-v15 .rnc-wizard-save .rnc-btn-spinner { width: 16px; height: 16px; color: #1976d2; }
+.rnc-wizard.is-v15 .rnc-wizard-actions { gap: 1rem; align-items: center; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-btn { --btn-h: 35px; gap: 4px; padding: 0 20px; border: 0; border-radius: 5px; font: 700 14px/1 var(--v15-font); letter-spacing: -.006em; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-btn:hover { transform: none; box-shadow: none; filter: brightness(.95); }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-btn { transition: filter .2s ease, opacity .2s ease; }
+.rnc-wizard.is-v15 .rnc-wizard-prev, .rnc-wizard.is-v15 .rnc-wizard-next { background: var(--v15-grey); color: #000; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-wizard-review, .rnc-wizard.is-v15 .rnc-wizard-foot .rnc-wizard-submit { --btn-h: 42px; padding: 0 32px; background: var(--v15-black); color: #fff; font-size: 16px; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-wizard-complete { --btn-h: 46px; padding: 0 32px; background: var(--v15-green); color: #fff; font-size: 16px; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-btn .rnc-icon { width: 16px; height: 16px; }
+.rnc-wizard.is-v15 .rnc-wizard-foot .rnc-btn:disabled { opacity: .65; }
+/* The live builder doesn't animate between steps */
+.rnc-wizard.is-v15 .rnc-wizard-enter.is-moved, .rnc-wizard.is-v15 .rnc-wizard-enter.is-moved .rnc-wizard-section, .rnc-wizard.is-v15 .rnc-wizard-step-dot.is-pop { animation: none; }
+@media (max-width: 640px) {
+  .rnc-wizard.is-v15 .rnc-wizard-topbar { padding-block: 10px; }
+  .rnc-wizard.is-v15 .rnc-wizard-head { flex-wrap: wrap; padding: 16px; }
+  .rnc-wizard.is-v15 .rnc-wizard-title { font-size: 1.5rem; }
+  .rnc-wizard.is-v15 .rnc-wizard-steps ol { justify-content: flex-start; min-width: max-content; padding: 0 .5rem; }
+  .rnc-wizard.is-v15 .rnc-wizard-body { padding: 1.25rem 1rem; }
+  .rnc-wizard.is-v15 .rnc-wizard-foot { padding: 16px; }
+  .rnc-wizard.is-v15 .rnc-wizard-actions { width: auto; }
+  .rnc-wizard.is-v15 .rnc-wizard-actions > * { flex: 0 0 auto; }
+}
+
 /* Wizard motion: it answers what people do. The step's content slides in from the side they moved towards and its sections follow one
    after another; the rail's white card glides to the current step; a step's circle pops when its state changes (done, or Review unlocking);
    the save status and the Review message fade in. Nothing starts hidden for long, and all of it is off under reduced motion. */

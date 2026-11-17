@@ -424,6 +424,12 @@ describe('Wizard layout v1.5 (the live builder as it is today)', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
+  it('the client view finishes on Review with "Submit!", as the live builder does', async () => {
+    render(<Brief layout="v1.5" start={done} />);
+    await userEvent.click(step(/^Review/));
+    expect(screen.getByRole('button', { name: 'Submit!' })).toBeEnabled();
+  });
+
   it('locked (read-only) has no submit button, as in the live builder', async () => {
     render(<Brief layout="v1.5" disabledAll start={done} />);
     await userEvent.click(step(/^Review/));
