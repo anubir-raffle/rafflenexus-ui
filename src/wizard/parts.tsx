@@ -107,21 +107,27 @@ export interface WizardToolbarProps {
   crumb?: ReactNode;
   /** On the right: the status, e.g. <StatusPill tone="review">Ready for QA</StatusPill>. */
   status?: ReactNode;
+  /** Where the status sits: `end` (default, before the actions) or `start` (after the back arrow, as in Builder 1.5). */
+  statusAt?: 'start' | 'end';
   /** On the right, after the status: the form's actions (Download images, Lock editing, Mark form complete). */
   actions?: ReactNode;
 }
 
-/** The V2 top bar: back, the product, a breadcrumb, then the status and the form's actions. Pass it as the Wizard's `toolbar`. */
-export function WizardToolbar({ product = 'Raffle Builder', mark = MARK_NAVY, back, backLabel = 'Back to your raffles', crumb, status, actions }: WizardToolbarProps) {
+/**
+ * The top bar: back, the product, a breadcrumb, then the status and the form's actions. Pass it as the Wizard's `toolbar`.
+ * Builder 1.5 (the live builder's QA bar): `product={null} mark={null} statusAt="start"`, with the actions and the avatar.
+ */
+export function WizardToolbar({ product = 'Raffle Builder', mark = MARK_NAVY, back, backLabel = 'Back to your raffles', crumb, status, statusAt = 'end', actions }: WizardToolbarProps) {
   const arrow = <Icon name="caret-left" size={20} />;
   return (
     <header className="rnc-wizard-topbar">
       {typeof back === 'string' ? <a className="rnc-wizard-back" href={back} aria-label={backLabel}>{arrow}</a>
         : back ? <button type="button" className="rnc-wizard-back" aria-label={backLabel} onClick={back}>{arrow}</button> : null}
-      <span className="rnc-wizard-product">{mark ? <img src={mark} alt="" /> : null}{product}</span>
+      {mark || (product != null && product !== false && product !== '') ? <span className="rnc-wizard-product">{mark ? <img src={mark} alt="" /> : null}{product}</span> : null}
       {crumb ? <span className="rnc-wizard-crumb">{crumb}</span> : null}
+      {status && statusAt === 'start' ? <span className="rnc-wizard-status">{status}</span> : null}
       <span className="rnc-wizard-grow" />
-      {status || actions ? <div className="rnc-wizard-tools">{status}{actions}</div> : null}
+      {(status && statusAt === 'end') || actions ? <div className="rnc-wizard-tools">{statusAt === 'end' ? status : null}{actions}</div> : null}
     </header>
   );
 }

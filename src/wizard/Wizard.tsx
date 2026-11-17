@@ -67,12 +67,16 @@ export interface WizardProps<V extends Values = Values> {
   header?: (values: V) => ReactNode;
   /** Above the card, e.g. `<WizardDeadline … />`. */
   notice?: (values: V) => ReactNode;
-  /** Button labels. Defaults: Back, Next, Review, Submit, Complete form. */
+  /** Button labels. Defaults: Back, Next, Review, Submit, Complete form (v1.5: Prev, Next, Review, Submit, Complete Form). */
   backLabel?: string;
   nextLabel?: string;
   reviewLabel?: string;
   submitLabel?: string;
   completeLabel?: string;
+  /** The footer's save status while saving. Default "Saving…" (v1.5: "Saving...."). */
+  savingLabel?: string;
+  /** Before `lastSaved` in the footer. Default "Last saved" (v1.5: "last saved"). */
+  lastSavedLabel?: string;
   /** Called instead of the inline message when someone selects Review before every step is complete (e.g. your SweetAlert). */
   onReviewBlocked?: () => void;
   /** Testing only: Review opens before every step is complete, so you can check it. Submit stays disabled until every step is. */
@@ -86,13 +90,17 @@ export interface WizardProps<V extends Values = Values> {
   isSubmitBlocked?: () => boolean;
   /** The step bar's accessible name. Default "Form steps". */
   stepsLabel?: string;
-  /** `v1` (default): one card with a step bar, the app's current shape. `v2`: the Raffle Builder layout of RNC V2.1, with a rail. */
-  layout?: 'v1' | 'v2';
+  /**
+   * `v1` (default): one card with a step bar, the app's current shape in the design system's look.
+   * `v1.5`: Builder 1.5, the live Raffle Builder as it is today (its top bar, card, step bar, words and buttons), to improve
+   * in small steps. `v2`: Builder 2.0, the Raffle Builder layout of RNC V2.1, with a rail.
+   */
+  layout?: WizardLayout;
   /** V2: under the steps in the rail, e.g. the QA checks. Moves below the step on phones. */
   aside?: (values: V) => ReactNode;
   /** V2: the rail's accessible name. Default "Setup form". */
   railLabel?: string;
-  /** V2: a top bar above everything, e.g. `<WizardToolbar … />` (back, the product, a breadcrumb, the status and the form's actions). */
+  /** V2 and v1.5: a top bar above everything, e.g. `<WizardToolbar … />` (back, the product, a breadcrumb, the status and the form's actions). */
   toolbar?: (values: V) => ReactNode;
   /**
    * V2: a live preview beside the step's sections, e.g. `<WizardPreview url={…}><WizardSitePreview … /></WizardPreview>`.
@@ -119,6 +127,7 @@ export interface WizardProps<V extends Values = Values> {
 const swalOpen = () => typeof document !== 'undefined' && !!document.querySelector('.swal2-container');
 const isValid = <V extends Values>(validate: ((values: V) => Errors) | undefined, values: V) => Object.keys(validate?.(values) ?? {}).length === 0;
 
+export type WizardLayout = 'v1' | 'v1.5' | 'v2';
 export type WizardStepState = 'complete' | 'incomplete' | 'review' | 'locked';
 export interface WizardStep { label: string; state: WizardStepState; summary?: ReactNode }
 
@@ -141,7 +150,7 @@ function KeepFieldState({ form }: { form: FormApi<any> }) {
   return null;
 }
 
-export function WizardSteps({ steps, current, onSelect, label = 'Form steps', layout = 'v1' }: { steps: WizardStep[]; current: number; onSelect: (index: number) => void; label?: string; layout?: 'v1' | 'v2' }) {
+export function WizardSteps({ steps, current, onSelect, label = 'Form steps', layout = 'v1' }: { steps: WizardStep[]; current: number; onSelect: (index: number) => void; label?: string; layout?: WizardLayout }) {
   const nav = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -202,7 +211,7 @@ export function WizardSteps({ steps, current, onSelect, label = 'Form steps', la
   const words: Record<WizardStepState, string> = { complete: 'complete', incomplete: 'not complete', review: 'ready', locked: 'available once every section is complete' };
   const icons: Record<WizardStepState, 'check' | 'x' | 'eye'> = { complete: 'check', incomplete: 'x', review: 'eye', locked: 'eye' };
   return (
-    <nav className={cx('rnc-wizard-steps', rail && 'is-rail', rail && marker && 'has-marker', edges.back && 'can-back', edges.more && 'can-more')} aria-label={label} ref={nav}>
+    <nav className={cx('rnc-wizard-steps', rail && 'is-rail', layout === 'v1.5' && 'is-v15', rail && marker && 'has-marker', edges.back && 'can-back', edges.more && 'can-more')} aria-label={label} ref={nav}>
       <button type="button" className="rnc-wizard-steps-arrow is-back" tabIndex={-1} aria-hidden="true" onClick={() => nudge(-1)}><Icon name="caret-left" size={18} /></button>
       <div className="rnc-wizard-steps-track" ref={track} {...stepDrag}>
       <ol ref={list}>
@@ -237,10 +246,16 @@ export function WizardSteps({ steps, current, onSelect, label = 'Form steps', la
  */
 function WizardRoot<V extends Values = Values>({
   onSubmit, initialValues, onSave, lastSaved, isSaving, disabledAll, isQaPage, briefStatus, mutators, header, notice,
-  backLabel = 'Back', nextLabel = 'Next', reviewLabel = 'Review', submitLabel = 'Submit', completeLabel = 'Complete form',
+  backLabel: backProp, nextLabel = 'Next', reviewLabel = 'Review', submitLabel = 'Submit', completeLabel: completeProp, savingLabel: savingProp, lastSavedLabel: savedProp,
   onReviewBlocked, reviewUnlocked = false, celebrate = false, isSubmitBlocked = swalOpen, stepsLabel = 'Form steps', layout = 'v1', aside, railLabel = 'Setup form', toolbar, preview, className, children,
   previewToggle = true, defaultPreviewHidden = false, previewHidden, onPreviewHiddenChange, hidePreviewLabel = 'Hide preview', showPreviewLabel = 'Show preview',
 }: WizardProps<V>) {
+  // Builder 1.5 keeps the live builder's words (platform/raffle-builder-1.5/ref/NOTES.md, read 2026-11-17)
+  const v15 = layout === 'v1.5';
+  const backLabel = backProp ?? (v15 ? 'Prev' : 'Back');
+  const completeLabel = completeProp ?? (v15 ? 'Complete Form' : 'Complete form');
+  const savingLabel = savingProp ?? (v15 ? 'Saving....' : 'Saving…');
+  const lastSavedLabel = savedProp ?? (v15 ? 'last saved' : 'Last saved');
   const [celebrating, setCelebrating] = useState(false);
   const [ownHidden, setOwnHidden] = useState(defaultPreviewHidden);
   const hidden = previewToggle && (previewHidden ?? ownHidden);
@@ -382,26 +397,26 @@ function WizardRoot<V extends Values = Values>({
         const foot = (
           <div className="rnc-wizard-foot">
             <span className="rnc-wizard-save" role="status">
-              {isSaving ? <span className="rnc-wizard-save-msg" key="saving"><span className="rnc-btn-spinner" aria-hidden="true" />Saving…</span>
-                : lastSaved ? <span className="rnc-wizard-save-msg" key={`saved-${String(lastSaved)}`}>{v2 ? <Icon name="check-circle" size={18} /> : null}Last saved {lastSaved}</span> : null}
+              {isSaving ? <span className="rnc-wizard-save-msg" key="saving"><span className="rnc-btn-spinner" aria-hidden="true" />{savingLabel}</span>
+                : lastSaved ? <span className="rnc-wizard-save-msg" key={`saved-${String(lastSaved)}`}>{v2 ? <Icon name="check-circle" size={18} /> : null}{lastSavedLabel} {lastSaved}</span> : null}
             </span>
             <div className="rnc-wizard-actions">
-              {current > 0 ? <Button variant="secondary" onClick={() => goTo(current - 1)}>{backLabel}</Button> : null}
+              {current > 0 ? <Button className="rnc-wizard-prev" variant="secondary" onClick={() => goTo(current - 1)}>{backLabel}</Button> : null}
               {!isLast && !beforeReview ? (
-                <Button onClick={() => goTo(Math.min(current + 1, visible.length - 1))}>{nextLabel}</Button>
+                <Button className="rnc-wizard-next" onClick={() => goTo(Math.min(current + 1, visible.length - 1))}>{nextLabel}</Button>
               ) : beforeReview ? (
-                <Button startIcon="eye" disabled={submitOff && !reviewUnlocked} onClick={() => goTo(current + 1)}>{reviewLabel}</Button>
+                <Button className="rnc-wizard-review" startIcon={v15 ? 'magnifying-glass' : 'eye'} disabled={submitOff && !reviewUnlocked} onClick={() => goTo(current + 1)}>{reviewLabel}</Button>
               ) : isQaPage && Number(briefStatus) === 2 ? (
-                <Button startIcon="check-circle" disabled={submitOff} loading={submitting} onClick={() => submit()}>{completeLabel}</Button>
+                <Button className="rnc-wizard-complete" startIcon="check-circle" disabled={submitOff} loading={submitting} onClick={() => submit()}>{completeLabel}</Button>
               ) : !isQaPage && !disabledAll ? (
-                <Button disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
+                <Button className="rnc-wizard-submit" disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
               ) : null}
             </div>
           </div>
         );
         return (
-          <form className={cx('rnc-wizard', v2 && 'is-v2', className)} onSubmit={(e) => e.preventDefault()} noValidate>
-            {v2 && toolbar ? toolbar(values) : null}
+          <form className={cx('rnc-wizard', v2 && 'is-v2', v15 && 'is-v15', className)} onSubmit={(e) => e.preventDefault()} noValidate>
+            {(v2 || v15) && toolbar ? toolbar(values) : null}
             {notice ? <div className="rnc-wizard-notice">{notice(values)}</div> : null}
             {v2 ? (
               <div className="rnc-wizard-frame">

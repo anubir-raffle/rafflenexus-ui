@@ -5,7 +5,7 @@
 
 export {
   Wizard, WizardPage, WizardSteps,
-  type WizardProps, type WizardPageProps, type WizardMutators, type WizardStep, type WizardStepState,
+  type WizardProps, type WizardPageProps, type WizardMutators, type WizardStep, type WizardStepState, type WizardLayout,
 } from './Wizard';
 export {
   WizardHeader, WizardDeadline, WizardSection, WizardToolbar, WizardPreview, WizardSitePreview, WizardReview, usePreviewDevice,

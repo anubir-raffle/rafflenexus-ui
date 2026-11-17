@@ -367,3 +367,94 @@ describe('Wizard keeps what people typed', () => {
     expect(screen.getByLabelText('Draw date')).toHaveValue('2027-02-01');
   });
 });
+
+// Builder 1.5 (Miguel, 2026-11-17: "start from where the builder is at right now"): the live builder's frame, labels and
+// behaviour as read on 2026-11-17 (platform/raffle-builder-1.5/ref/NOTES.md). v1 and v2 stay as they were.
+describe('Wizard layout v1.5 (the live builder as it is today)', () => {
+  const form = (container: HTMLElement) => container.querySelector('form')!;
+  const done = { draw_at: '2027-02-01', prize: 'Home' };
+
+  it('marks the form and the step bar with is-v15; v1 and v2 are untouched', () => {
+    const { container, unmount } = render(<Brief layout="v1.5" />);
+    expect(form(container)).toHaveClass('rnc-wizard', 'is-v15');
+    expect(form(container)).not.toHaveClass('is-v2');
+    expect(screen.getByRole('navigation', { name: 'Form steps' })).toHaveClass('is-v15');
+    expect(container.querySelector('.rnc-wizard-card')).not.toBeNull();
+    unmount();
+    const v1 = render(<Brief />);
+    expect(form(v1.container).className).toBe('rnc-wizard');
+    expect(screen.getByRole('navigation', { name: 'Form steps' })).not.toHaveClass('is-v15');
+    v1.unmount();
+    const v2 = render(<Brief layout="v2" />);
+    expect(form(v2.container)).toHaveClass('is-v2');
+    expect(form(v2.container)).not.toHaveClass('is-v15');
+  });
+
+  it('renders the toolbar first, above the deadline and the card; v1 still ignores it', () => {
+    const { container, unmount } = render(<Brief layout="v1.5" toolbar={() => <div data-testid="tb" />} notice={() => <p>Deadline</p>} />);
+    expect(form(container).firstElementChild).toBe(screen.getByTestId('tb'));
+    expect(form(container).children[1]).toHaveClass('rnc-wizard-notice');
+    unmount();
+    render(<Brief toolbar={() => <div data-testid="tb" />} />);
+    expect(screen.queryByTestId('tb')).toBeNull();
+  });
+
+  it('uses the live builder’s words by default: Prev, Next, Review, "Saving....", "last saved …"', async () => {
+    const { rerender, container } = render(<Brief layout="v1.5" lastSaved="just now" />);
+    const save = () => container.querySelector('.rnc-wizard-save');
+    expect(save()).toHaveTextContent(/^last saved just now$/);
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: 'Prev' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
+    rerender(<Brief layout="v1.5" isSaving />);
+    expect(save()).toHaveTextContent(/^Saving\.\.\.\.$/);
+  });
+
+  it('keeps v1’s Review: locked in the client view until every step is done; QA hides it and ends with Complete Form', async () => {
+    const { unmount } = render(<Brief layout="v1.5" />);
+    expect(step(/^Review/)).toHaveAttribute('aria-disabled', 'true');
+    unmount();
+    const onSubmit = vi.fn();
+    render(<Brief layout="v1.5" isQaPage briefStatus={2} onSubmit={onSubmit} start={done} />);
+    expect(steps().map((b) => b.textContent)).toEqual(['Website', 'Dates', 'Prizes']);
+    await userEvent.click(step(/^Prizes/));
+    await userEvent.click(screen.getByRole('button', { name: 'Complete Form' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('locked (read-only) has no submit button, as in the live builder', async () => {
+    render(<Brief layout="v1.5" disabledAll start={done} />);
+    await userEvent.click(step(/^Review/));
+    expect(screen.queryByRole('button', { name: /Submit|Complete Form/ })).toBeNull();
+  });
+
+  it('footer buttons carry their own classes, so the 1.5 look can style each one', async () => {
+    const { container } = render(<Brief layout="v1.5" isQaPage briefStatus={2} start={done} />);
+    expect(container.querySelector('.rnc-wizard-next')).not.toBeNull();
+    await userEvent.click(step(/^Prizes/));
+    expect(container.querySelector('.rnc-wizard-prev')).not.toBeNull();
+    expect(container.querySelector('.rnc-wizard-complete')).not.toBeNull();
+  });
+
+  it('labels passed in still win over the 1.5 defaults', async () => {
+    render(<Brief layout="v1.5" backLabel="Back" nextLabel="Continue" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+  });
+});
+
+describe('WizardToolbar for 1.5', () => {
+  it('leaves out the product when product and mark are null, and puts the status at the start', () => {
+    const { container } = render(
+      <WizardToolbar product={null} mark={null} back="#" statusAt="start" status={<span>Ready for QA</span>} actions={<button type="button">Enable Editing</button>} />,
+    );
+    expect(container.querySelector('.rnc-wizard-product')).toBeNull();
+    const bar = screen.getByRole('banner');
+    const order = [...bar.children].map((c) => c.className || c.tagName);
+    expect(order.indexOf('rnc-wizard-status')).toBeLessThan(order.indexOf('rnc-wizard-grow'));
+    expect(within(bar.querySelector('.rnc-wizard-status')!).getByText('Ready for QA')).toBeInTheDocument();
+    expect(within(bar.querySelector('.rnc-wizard-tools')!).queryByText('Ready for QA')).toBeNull();
+  });
+});
