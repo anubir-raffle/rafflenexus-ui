@@ -26,8 +26,10 @@ const LOGO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://w
 const RNC_MARK = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="100"><rect width="70" height="100" fill="#3e8ed0"/><g fill="none" stroke="#fff" stroke-width="6"><circle cx="22" cy="24" r="9"/><circle cx="48" cy="24" r="9"/><circle cx="22" cy="76" r="9"/><circle cx="48" cy="76" r="9"/><path d="M22 33v34M48 33v34M27 31l16 38"/></g></svg>')}`;
 const slide = (label: string, a: string, b: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="650" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="650" height="500" fill="url(#g)"/><text x="40" y="440" font-family="Arial" font-weight="700" font-size="44" fill="#fff">${label}</text></svg>`)}`;
 
-// The live builder's tooltips, word for word; the example images are the builder's own (public) files.
-const TIP_IMG = (name: string) => `https://builder.rafflenexus.com/images/tooltips/${name}.webp`;
+// The live builder's tooltips, word for word; the example images are the builder's own (public) files. A hosted preview
+// that can't load other sites builds with VITE_TIP_BASE pointing at copies published beside it.
+const TIP_BASE: string = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_TIP_BASE ?? 'https://builder.rafflenexus.com/images/tooltips/';
+const TIP_IMG = (name: string) => `${TIP_BASE}${name}.webp`;
 const tip = (text: string, img?: string): ReactNode => (img ? <><img src={TIP_IMG(img)} alt="" />{text}</> : text);
 const TIPS = {
   name: tip('This is the name of your raffle as it will appear in search engine results.'),
