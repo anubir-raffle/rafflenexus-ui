@@ -7,7 +7,7 @@ afterEach(async () => {
   if (document.querySelector('.swal2-popup')) await waitFor(() => expect(isSweetAlertOpen()).toBe(true));
   SweetAlert.close();
   await waitFor(() => expect(document.querySelector('.swal2-popup')).toBeNull());
-  configureSweetAlert({ saveUserSettings: undefined, pushEscapeLayer: undefined });
+  configureSweetAlert({ saveUserSettings: undefined, pushEscapeLayer: undefined, look: undefined });
 });
 
 const dialog = () => screen.findByRole('dialog');
@@ -156,5 +156,24 @@ describe('SweetAlert (AlertBox)', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('rnc-btn-primary');
     await waitFor(() => expect(didOpen).toHaveBeenCalled());
     expect(isSweetAlertOpen()).toBe(true);
+  });
+});
+
+// Builder 1.5 (Anubir, 2026-11-18: "if it can clone swal (sweet alert), its a great confirm box"): the live builder's look.
+describe('SweetAlert look="1.5"', () => {
+  it('adds is-15 to every part, keeps the design system classes and the app\'s own; the default look has none', async () => {
+    configureSweetAlert({ look: '1.5' });
+    SweetAlert.error({ title: 'Cannot Proceed', text: 'Please complete all required sections before proceeding to the Review page.' });
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveClass('rnc-alert', 'is-15');
+    expect(document.querySelector('.rnc-alert-backdrop')).toHaveClass('is-15');
+    expect(document.querySelector('.rnc-alert-close')).toHaveClass('is-15', 'swal2-custom-close-button');
+    expect(dialog).toHaveTextContent('Cannot Proceed');
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
+    await waitFor(() => expect(isSweetAlertOpen()).toBe(false));
+    configureSweetAlert({ look: undefined });
+    SweetAlert.info({ title: 'Saved', text: 'Done.' });
+    expect(await screen.findByRole('dialog')).not.toHaveClass('is-15');
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }));
   });
 });

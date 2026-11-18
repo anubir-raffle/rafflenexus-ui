@@ -20,6 +20,11 @@ export interface SweetAlertServices {
   saveUserSettings?: (settings: Record<string, boolean>) => unknown;
   /** Claims the top Escape layer while an alert is open; returns the function that releases it. */
   pushEscapeLayer?: () => (() => void) | null | undefined;
+  /**
+   * Which look the alerts take: `rnc` (the design system's AlertBox, default) or `1.5` (Builder 1.5: the live Raffle
+   * Builder's SweetAlert, read 2026-11-18). Anubir, 2026-11-18: "if it can clone swal (sweet alert), its a great confirm box".
+   */
+  look?: 'rnc' | '1.5';
 }
 let services: SweetAlertServices = {};
 
@@ -103,6 +108,10 @@ function styled(config: AnyOptions, extra: SweetAlertCustomClass = {}): SweetAle
   const flat = (v: unknown) => (Array.isArray(v) ? v.join(' ') : typeof v === 'string' ? v : '');
   const base: Record<string, unknown> = { ...RNC_CLASSES, ...extra };
   const user: Record<string, unknown> = (typeof config.customClass === 'object' && config.customClass) || {};
+  // Builder 1.5: every part also gets is-15, so its look applies (bundle.css, "Alert box, 1.5 look")
+  if (services.look === '1.5') {
+    for (const key of ['container', 'popup', 'title', 'htmlContainer', 'actions', 'closeButton'] as const) base[key] = [flat(base[key]), 'is-15'].filter(Boolean).join(' ');
+  }
   const merged: Record<string, string> = {};
   for (const key of new Set([...Object.keys(base), ...Object.keys(user)])) {
     const value = [flat(base[key]), flat(user[key])].filter(Boolean).join(' ');

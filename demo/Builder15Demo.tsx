@@ -2,7 +2,7 @@
 // package's inputs in their 1.5 look, with step pages that stand in for the app's own and behave like them (Miguel,
 // 2026-11-18: copy on click when locked, date pickers, licence and prize dropdowns, tooltips with example images).
 // Words, tooltips and behaviour are the live builder's, read 2026-11-17/18 (platform/raffle-builder-1.5/ref/NOTES.md).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Field } from 'react-final-form';
 import moment from 'moment';
 import { Toaster } from 'react-hot-toast';
@@ -10,6 +10,7 @@ import { Button as MuiButton, FormControlLabel, Radio, RadioGroup, Switch as Mui
 import { Wizard, WizardDeadline, WizardHeader, WizardSection, WizardToolbar, type WizardMutators } from '../src/wizard';
 import { BriefToolTip, DatePicker, DropdownInput, InputMasked, RncInputsTheme, TextInput, DATEFORMAT_RAFFLE_NEXUS } from '../src/inputs';
 import { Avatar, Button, Icon, StatusPill } from '../src';
+import { SweetAlert, configureSweetAlert } from '../src/alerts';
 
 type Pack = { tickets: string; price: string; available: string };
 type Licence = { name: string; type: string; number: string; early: boolean; alt: boolean; packs: Pack[] };
@@ -135,7 +136,8 @@ function SocialIcon({ name }: { name: string }) {
         </svg>
       );
     case 'twitter':
-      return box('#1d9bf0', <path fill="#fff" d="M6.4 6h3.5l2.6 3.6L15.6 6h1.8l-4.1 4.8L18 18h-3.5l-2.9-4-3.4 4H6.4l4.4-5.2z" />);
+      // X's own colours (Miguel, 2026-11-18: "isn't X black?"); the live builder still shows Twitter blue
+      return box('#000000', <path fill="#fff" d="M6.4 6h3.5l2.6 3.6L15.6 6h1.8l-4.1 4.8L18 18h-3.5l-2.9-4-3.4 4H6.4l4.4-5.2z" />);
     case 'youtube':
       return box('#ff0000', <path fill="#fff" d="M10 8.3l5.8 3.7-5.8 3.7z" />, 6);
     default:
@@ -267,30 +269,16 @@ function Prizes({ v, m, locked, changePage }: { v: Brief15; m: WizardMutators; l
   );
 }
 
-/** The "Cannot Proceed" alert the live builder shows when Review is picked too early (its SweetAlert, drawn for the demo). */
-function CannotProceed({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="b15-alert-back" role="presentation" onClick={onClose}>
-      <div className="b15-alert" role="alertdialog" aria-modal="true" aria-labelledby="b15-alert-title" onClick={(e) => e.stopPropagation()}>
-        <span className="b15-alert-icon"><Icon name="x" size={16} /></span>
-        <h2 id="b15-alert-title">Cannot Proceed</h2>
-        <button type="button" className="b15-alert-close" aria-label="Close" onClick={onClose}><Icon name="x" size={18} /></button>
-        <p>Please complete all required sections before proceeding to the Review page.</p>
-        <button type="button" className="b15-alert-ok" onClick={onClose} autoFocus>OK</button>
-      </div>
-    </div>
-  );
-}
-
 export function Builder15Demo() {
   const [mode, setMode] = useState<Mode>('client');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [blocked, setBlocked] = useState(false);
   const [submitted, setSubmitted] = useState('');
   const qa = mode !== 'client';
   const locked = qa && !editing;
   const save = () => { setSaving(true); window.setTimeout(() => setSaving(false), 700); };
+  // The alerts take the live builder's SweetAlert look while Builder 1.5 shows (Anubir, 2026-11-18)
+  useEffect(() => { configureSweetAlert({ look: '1.5' }); return () => configureSweetAlert({ look: undefined }); }, []);
   return (
     <RncInputsTheme look="1.5">
       <div className={`b15-page ${qa ? 'is-qa' : 'is-client'}`}>
@@ -315,7 +303,7 @@ export function Builder15Demo() {
           disabledAll={locked}
           isQaPage={qa}
           briefStatus={mode === 'qa' ? 2 : mode === 'completed' ? 3 : 1}
-          onReviewBlocked={() => setBlocked(true)}
+          onReviewBlocked={() => SweetAlert.error({ title: 'Cannot Proceed', text: 'Please complete all required sections before proceeding to the Review page.' })}
           toolbar={qa ? () => (
             <WizardToolbar product={null} mark={null} back="#raffles" statusAt="start"
               status={mode === 'qa' ? <StatusPill tone="review" icon="clock">Ready for QA</StatusPill> : <StatusPill tone="success" icon="check-circle">Completed</StatusPill>}
@@ -409,7 +397,6 @@ export function Builder15Demo() {
             <WizardSection title="Review" description="Check every section, then submit your form." />
           </Wizard.Page>
         </Wizard>
-        {blocked ? <CannotProceed onClose={() => setBlocked(false)} /> : null}
       </div>
     </RncInputsTheme>
   );

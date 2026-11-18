@@ -146,13 +146,6 @@ p { color: var(--ink-body); }
 .b15-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
 .b15-empty h3 { margin: 0; font: 700 22px/1.2 inherit; color: #212529; }
 .b15-empty p { margin: 0; font-size: 16px; }
-.b15-alert-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .4); }
-.b15-alert { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 10px; width: min(100%, 512px); box-sizing: border-box; padding: 20px 22px 16px; border-radius: 4px; background: #fff; color: #545454; }
-.b15-alert-icon { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #e44d5c; border-radius: 50%; color: #e44d5c; }
-.b15-alert h2 { margin: 0; font: 600 20px/22px inherit; color: #545454; }
-.b15-alert p { grid-column: 1 / -1; margin: 0; font-size: 16px; }
-.b15-alert-close { display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; background: none; color: #555; cursor: pointer; }
-.b15-alert-ok { grid-column: 1 / -1; justify-self: end; border: 0; background: none; color: #1976d2; font: 700 16px/1 inherit; cursor: pointer; padding: 6px; }
 @media (max-width: 640px) {
   .b15-brand { grid-template-columns: 1fr; gap: 8px; }
 }
