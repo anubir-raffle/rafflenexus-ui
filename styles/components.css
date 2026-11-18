@@ -966,6 +966,9 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
 .rnc-mui-field.is-15.has-tip .MuiAutocomplete-endAdornment { right: 36px; }
 .rnc-mui-field.is-15.has-tip .MuiAutocomplete-inputRoot { padding-right: 70px !important; }
 .rnc-mui-field.is-15.is-review .MuiInputAdornment-root { visibility: visible; }
+/* Prefix and suffix (InputMasked) as the live builder: grey and semibold, the value bold; the width-measuring span follows */
+.rnc-mui-field.is-15 .MuiInputAdornment-root.rnc-masked-affix.rnc-masked-affix { font: 600 16px/22px Roboto, Helvetica, Arial, sans-serif !important; color: #888 !important; }
+.rnc-mui-field.is-15:has(.rnc-masked-affix) .MuiInputBase-input, .rnc-mui-field.is-15 .rnc-mui-control > span[aria-hidden="true"] { font: 600 16px/22px Roboto, Helvetica, Arial, sans-serif !important; }
 .rnc-mui-field.is-15.is-review .MuiInputBase-input { padding-right: 14px; }
 .rnc-brief-tip.is-15 .rnc-field-tip { width: 20px; height: 20px; color: rgba(0, 0, 0, .25); transition: color .2s ease; }
 .rnc-brief-tip.is-15 .rnc-field-tip:hover { color: rgba(0, 0, 0, .55); }

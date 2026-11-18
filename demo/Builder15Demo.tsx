@@ -111,11 +111,37 @@ const Upload = ({ label, src, locked }: { label: string; src?: string; locked: b
   </div>
 );
 
-const SOCIAL: [string, string, string, string][] = [
-  ['facebook', 'Facebook Page', 'https://facebook.com/', '#1877f2'], ['instagram', 'Instagram Page', 'https://instagram.com/', '#e1306c'],
-  ['twitter', 'Twitter Page', 'https://twitter.com/', '#1d9bf0'], ['youtube', 'YouTube Channel', 'https://youtube.com/', '#ff0000'],
-  ['linkedin', 'LinkedIn Company Profile', 'https://linkedin.com/', '#0a66c2'],
+const SOCIAL: [string, string, string][] = [
+  ['facebook', 'Facebook Page', 'https://facebook.com/'], ['instagram', 'Instagram Page', 'https://instagram.com/'],
+  ['twitter', 'Twitter Page', 'https://twitter.com/'], ['youtube', 'YouTube Channel', 'https://youtube.com/'],
+  ['linkedin', 'LinkedIn Company Profile', 'https://linkedin.com/'],
 ];
+
+/** The social network's own icon beside its field, as the live builder shows them (Miguel, 2026-11-18). */
+function SocialIcon({ name }: { name: string }) {
+  const box = (fill: string, children: ReactNode, rx = 5) => (
+    <svg className="b15-social-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect width="24" height="24" rx={rx} fill={fill} />{children}</svg>
+  );
+  switch (name) {
+    case 'facebook':
+      return box('#1877f2', <path fill="#fff" d="M15.6 8.2h-1.8c-.5 0-.8.4-.8.9v1.6h2.6l-.4 2.7H13V21h-2.9v-7.6H7.9v-2.7h2.2V8.9c0-2.2 1.3-3.4 3.3-3.4.9 0 1.7.1 2.2.1z" />);
+    case 'instagram':
+      return (
+        <svg className="b15-social-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <defs><linearGradient id="b15-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#feda75" /><stop offset=".35" stopColor="#fa7e1e" /><stop offset=".6" stopColor="#d62976" /><stop offset="1" stopColor="#4f5bd5" /></linearGradient></defs>
+          <rect width="24" height="24" rx="6" fill="url(#b15-ig)" />
+          <rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" strokeWidth="1.8" />
+          <circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" strokeWidth="1.8" /><circle cx="16.3" cy="7.7" r="1.1" fill="#fff" />
+        </svg>
+      );
+    case 'twitter':
+      return box('#1d9bf0', <path fill="#fff" d="M6.4 6h3.5l2.6 3.6L15.6 6h1.8l-4.1 4.8L18 18h-3.5l-2.9-4-3.4 4H6.4l4.4-5.2z" />);
+    case 'youtube':
+      return box('#ff0000', <path fill="#fff" d="M10 8.3l5.8 3.7-5.8 3.7z" />, 6);
+    default:
+      return box('#0a66c2', <><circle cx="7.4" cy="7.4" r="1.7" fill="#fff" /><rect x="5.9" y="10" width="3" height="8.4" fill="#fff" /><path fill="#fff" d="M11 10h2.9v1.2c.4-.8 1.5-1.4 2.7-1.4 2.3 0 2.8 1.5 2.8 3.4v5.2h-3v-4.6c0-1-.1-1.9-1.2-1.9s-1.3.9-1.3 1.8v4.7H11z" /></>, 4);
+  }
+}
 
 /** A row that opens and closes (ticket packs, prizes), like the live builder's accordions. */
 function Row({ open, onToggle, summary, onDelete, locked, children, prize }: { open: boolean; onToggle: () => void; summary: ReactNode; onDelete: () => void; locked: boolean; children: ReactNode; prize?: boolean }) {
@@ -339,9 +365,9 @@ export function Builder15Demo() {
                   <Masked name="url" label="Organization URL" pre="https://" locked={locked} />
                 </WizardSection>
                 <WizardSection size="md" title="Social Media (optional)" description="Provide links to your organization's social media profiles.">
-                  {SOCIAL.map(([key, label, prefix, colour]) => (
+                  {SOCIAL.map(([key, label, prefix]) => (
                     <div className="b15-social" key={key}>
-                      <span className="b15-social-icon" style={{ background: colour }} aria-hidden="true">{label[0]}</span>
+                      <SocialIcon name={key} />
                       <Masked name={`social.${key}`} label={label} pre={prefix} locked={locked} />
                     </div>
                   ))}
