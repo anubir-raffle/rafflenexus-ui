@@ -16,4 +16,4 @@ export {
   type FinalFormErrorProps, type BriefToolTipProps, type DebouncingValidatingFieldProps,
 } from './support';
 export { copyToClipboard, type FinalFormInput, type FinalFormMeta } from './shared';
-export { rncInputsTheme, RncInputsTheme } from './theme';
+export { rncInputsTheme, rncInputsTheme15, RncInputsTheme, useInputsLook, type InputsLook } from './theme';

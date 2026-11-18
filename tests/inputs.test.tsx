@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Field, Form } from 'react-final-form';
 import toast from 'react-hot-toast';
 import {
-  BriefToolTip, DatePicker, DebouncingValidatingField, DropdownInput, FinalFormError, InputMasked, MaskedInput, TextArea, TextInput,
+  BriefToolTip, DatePicker, DebouncingValidatingField, DropdownInput, FinalFormError, InputMasked, MaskedInput, RncInputsTheme, TextArea, TextInput,
 } from '../src/inputs';
 
 vi.mock('react-hot-toast', () => { const toast = { success: vi.fn(), error: vi.fn() }; return { default: toast, toast }; });
@@ -343,5 +343,56 @@ describe('DebouncingValidatingField', () => {
     await act(async () => { vi.advanceTimersByTime(350); });
     expect(validate).toHaveBeenCalledTimes(1);
     expect(validate.mock.calls[0][0]).toBe('abc');
+  });
+});
+
+// Builder 1.5 (Miguel, 2026-11-18: "the inputs should copy the text when clicked, just like how it is now"): the live
+// builder's fields, read 2026-11-18 (platform/raffle-builder-1.5/ref/NOTES.md).
+describe('RncInputsTheme look="1.5"', () => {
+  const B15 = ({ children }: { children: React.ReactNode }) => <RncInputsTheme look="1.5">{children}</RncInputsTheme>;
+
+  it('the label floats on the outline (MUI) instead of sitting above; the info icon sits inside the field', () => {
+    const { container } = render(<B15><TextInput label="Raffle Name" value="" tooltip="This is the name of your raffle." onChange={() => {}} /></B15>);
+    expect(container.querySelector('.rnc-field-label')).toBeNull();
+    expect(container.querySelector('.MuiInputLabel-root')).toHaveTextContent('Raffle Name');
+    expect(screen.getByLabelText('Raffle Name')).toBeInTheDocument();
+    const field = container.querySelector('.rnc-mui-field')!;
+    expect(field).toHaveClass('is-15', 'has-tip');
+    expect(field.querySelector('.rnc-mui-control .rnc-field-tip.is-inside')).toHaveAccessibleName('About Raffle Name');
+  });
+
+  it('locked (disabledAll): a click anywhere on the field copies it with "Copied!", and there is no Copy button', async () => {
+    const { container } = render(<B15><TextInput label="Support Email" value="help@example.org" disabledAll onChange={() => {}} /></B15>);
+    expect(screen.getByLabelText('Support Email')).toBeDisabled();
+    expect(container.querySelector('.rnc-mui-copy')).toBeNull();
+    fireEvent.click(container.querySelector('.rnc-mui-control')!);
+    expect(writeText).toHaveBeenCalledWith('help@example.org');
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Copied!'));
+  });
+
+  it('every input floats its label: dropdown, prefix and suffix, date, text area', () => {
+    const { container } = render(
+      <B15>
+        <TestForm initialValues={{ type: 'BC', sub: 'sample', at: '2026-11-30 21:15:00' }}>
+          <Field name="type">{({ input, meta }) => <DropdownInput label="Licence Type" input={input} meta={meta} options={PROVINCES} />}</Field>
+          <Field name="sub">{({ input, meta }) => <InputMasked label="RaffleNexus Sub Domain" input={input} meta={meta} pre="https://" post=".rafflenexus.com" />}</Field>
+          <Field name="at">{({ input, meta }) => <DatePicker label="Sales Start At" input={input} meta={meta} />}</Field>
+          <TextArea label="Cause" value="" onChange={() => {}} />
+        </TestForm>
+      </B15>,
+    );
+    const labels = [...container.querySelectorAll('.MuiInputLabel-root')].map((l) => l.textContent?.replace(/\s*\*$/, ''));
+    expect(labels).toEqual(['Licence Type', 'RaffleNexus Sub Domain', 'Sales Start At', 'Cause']);
+    expect(container.querySelectorAll('.rnc-field-label')).toHaveLength(0);
+  });
+
+  it('heading tooltips (BriefToolTip) take the 1.5 look; the default look is unchanged', () => {
+    const { container, unmount } = render(<B15><BriefToolTip title="Slideshow image size: 650x500px" /></B15>);
+    expect(container.querySelector('.rnc-brief-tip')).toHaveClass('is-15');
+    unmount();
+    const plain = render(<><BriefToolTip title="x" /><TextInput label="Support Email" value="" onChange={() => {}} /></>);
+    expect(plain.container.querySelector('.rnc-brief-tip')).not.toHaveClass('is-15');
+    expect(plain.container.querySelector('.rnc-field-label')).toHaveTextContent('Support Email');
+    expect(plain.container.querySelector('.MuiInputLabel-root')).toBeNull();
   });
 });

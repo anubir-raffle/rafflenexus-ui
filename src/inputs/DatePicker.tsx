@@ -5,7 +5,7 @@ import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import moment, { type Moment } from 'moment';
 import { Icon } from '../components/Icon';
-import { copyToClipboard, FieldFrame, useFieldId, type FinalFormInput, type FinalFormMeta } from './shared';
+import { copyToClipboard, FieldFrame, useFieldId, useFloatingLabel, type FinalFormInput, type FinalFormMeta } from './shared';
 
 /**
  * The format date-time values are stored and submitted in (SQL datetime). Date-only values are stored as
@@ -59,6 +59,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const id = useFieldId(props.id);
+  const floating = useFloatingLabel(label);
   const currentValue = input?.value || null;
   // Copied in SQL format for database compatibility, not the display format.
   const copyValue = currentValue ? moment(currentValue).format(dateOnly ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm:ss') : '';
@@ -97,7 +98,7 @@ export function DatePicker({
             onOpen={() => !disabled && setOpen(true)}
             onClose={() => setOpen(false)}
             slotProps={{
-              textField: { id, disabled, error: hasError, helperText: helper, fullWidth: true, sx: textFieldSx, inputProps: ariaLabel },
+              textField: { id, label: floating, disabled, error: hasError, helperText: helper, fullWidth: true, sx: textFieldSx, inputProps: ariaLabel },
               popper: { disablePortal: disabled },
             }}
             format="MMMM DD, YYYY"
@@ -118,7 +119,7 @@ export function DatePicker({
             timeSteps={{ minutes: 1 }}
             slotProps={{
               textField: {
-                id, disabled, error: hasError, helperText: helper, fullWidth: true, sx: textFieldSx, inputProps: ariaLabel,
+                id, label: floating, disabled, error: hasError, helperText: helper, fullWidth: true, sx: textFieldSx, inputProps: ariaLabel,
                 onBlur: () => input.onBlur?.(),
                 onPaste: (event: ClipboardEvent<HTMLDivElement>) => {
                   const parsedDate = moment(event.clipboardData.getData('text'), DATEFORMAT_RAFFLE_NEXUS, true);

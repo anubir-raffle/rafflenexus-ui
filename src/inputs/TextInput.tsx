@@ -2,7 +2,7 @@ import { forwardRef, useState, type ReactNode, type WheelEvent } from 'react';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 import { Icon } from '../components/Icon';
 import { DropdownInput, type DropdownOption } from './DropdownInput';
-import { copyToClipboard, FieldFrame, helperFor, useFieldId, withCount, type FinalFormInput, type FinalFormMeta } from './shared';
+import { copyToClipboard, FieldFrame, helperFor, useFieldId, useFloatingLabel, withCount, type FinalFormInput, type FinalFormMeta } from './shared';
 
 export interface TextInputProps {
   /** An ordinary disabled field. */
@@ -70,6 +70,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
   const isDisabled = disabledAll || disabled;
   const currentValue = value ?? input?.value ?? '';
   const id = useFieldId(rest.id);
+  const floating = useFloatingLabel(label);
   const helper = helperFor(helperText, meta);
   // Call sites spread react-final-form's `input`, so onChange arrives in rest. Fall back to input.onChange.
   const emit = (v: unknown) => (rest.onChange ?? input?.onChange)?.(v);
@@ -108,6 +109,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
         <TextField
           {...rest}
           id={id}
+          label={floating}
           error={Boolean(error)}
           fullWidth
           type="number"
@@ -146,6 +148,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
       <TextField
         {...rest}
         id={id}
+        label={floating}
         error={Boolean(error)}
         fullWidth
         type={passwordToggle ? (showPassword ? 'text' : 'password') : type}

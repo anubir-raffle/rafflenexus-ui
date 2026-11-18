@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Autocomplete, TextField } from '@mui/material';
-import { copyToClipboard, FieldFrame, useFieldId, type FinalFormInput, type FinalFormMeta } from './shared';
+import { copyToClipboard, FieldFrame, useFieldId, useFloatingLabel, type FinalFormInput, type FinalFormMeta } from './shared';
 
 export interface DropdownOption {
   label: string;
@@ -50,6 +50,7 @@ export function DropdownInput({
   const selectedOption = options.find((option) => option.value === value) || null;
   const copyValue = selectedOption?.label || selectedOption?.value || value || '';
   const id = useFieldId(rest.id);
+  const floating = useFloatingLabel(label);
   const invalid = Boolean(error || (meta && meta.error && meta.touched));
 
   const handleCopyOnClick = () => {
@@ -74,6 +75,7 @@ export function DropdownInput({
         renderInput={(params) => (
           <TextField
             {...params}
+            label={floating}
             error={invalid}
             helperText={helperText || undefined}
             disabled={isDisabled}

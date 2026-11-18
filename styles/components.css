@@ -952,6 +952,24 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
   .rnc-wizard.is-v15 .rnc-wizard-actions > * { flex: 0 0 auto; }
 }
 
+/* Raffle Builder inputs, 1.5 look (RncInputsTheme look="1.5"): the live builder's fields. The label floats on the outline (MUI),
+   the info icon sits inside the field at the end (at the bottom of a multi-line field), a locked field keeps its prefix and
+   suffix and copies on click with no Copy button. Colours come from rncInputsTheme15. */
+.rnc-mui-field.is-15 .rnc-mui-control { position: relative; }
+.rnc-mui-field.is-15.has-tip .MuiOutlinedInput-root { padding-right: 38px; }
+.rnc-mui-field.is-15.has-tip .MuiOutlinedInput-root.MuiInputBase-adornedEnd { padding-right: 38px !important; }
+.rnc-mui-field.is-15 .rnc-field-tip.is-inside { position: absolute; z-index: 1; top: 28px; right: 10px; width: 22px; height: 22px; margin-top: -11px; color: rgba(0, 0, 0, .25); transition: color .2s ease; }
+.rnc-mui-field.is-15:has(.MuiInputBase-multiline) .rnc-field-tip.is-inside { top: auto; bottom: 12px; margin-top: 0; }
+.rnc-mui-field.is-15:has(.MuiFormHelperText-root):has(.MuiInputBase-multiline) .rnc-field-tip.is-inside { bottom: 35px; }
+.rnc-mui-field.is-15 .rnc-field-tip.is-inside:hover, .rnc-mui-field.is-15 .rnc-field-tip.is-inside:focus-visible { color: rgba(0, 0, 0, .55); }
+.rnc-mui-field.is-15 .rnc-field-tip .rnc-icon, .rnc-brief-tip.is-15 .rnc-field-tip .rnc-icon { width: 16px; height: 16px; }
+.rnc-mui-field.is-15.has-tip .MuiAutocomplete-endAdornment { right: 36px; }
+.rnc-mui-field.is-15.has-tip .MuiAutocomplete-inputRoot { padding-right: 70px !important; }
+.rnc-mui-field.is-15.is-review .MuiInputAdornment-root { visibility: visible; }
+.rnc-mui-field.is-15.is-review .MuiInputBase-input { padding-right: 14px; }
+.rnc-brief-tip.is-15 .rnc-field-tip { width: 20px; height: 20px; color: rgba(0, 0, 0, .25); transition: color .2s ease; }
+.rnc-brief-tip.is-15 .rnc-field-tip:hover { color: rgba(0, 0, 0, .55); }
+
 /* Wizard motion: it answers what people do. The step's content slides in from the side they moved towards and its sections follow one
    after another; the rail's white card glides to the current step; a step's circle pops when its state changes (done, or Review unlocking);
    the save status and the Review message fade in. Nothing starts hidden for long, and all of it is off under reduced motion. */

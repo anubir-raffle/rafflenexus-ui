@@ -103,13 +103,10 @@ p { color: var(--ink-body); }
 .b15-page { position: relative; min-height: 100vh; padding: 0 clamp(12px, 3vw, 72px) 48px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 .b15-page.is-qa { background: #f2f2f2; transform: translateZ(0); }
 @media (min-width: 901px) { .b15-page.is-qa { padding-top: 70px; } } /* the fixed QA bar sits at the top of the demo, under the version picker, as it sits at the top of the app */
-.b15-page.is-client { background: #ccc; }
+.b15-page.is-client { background: #f2f2f2; } /* the live client view shows #ccc only because 1.0's Wizard paints document.body; 1.5 leaves the page colour to the app */
 .b15-demo-controls { padding: 12px 0; }
 .b15-client-name { display: block; width: fit-content; margin-left: auto; color: #161e29; font-weight: 500; text-decoration: none; }
 .b15-page.is-client .rnc-wizard.is-v15 { margin-top: 24px; }
-.b15-adorn, .b15-adorn .MuiTypography-root { color: #888; }
-.b15-info { color: #aaa; flex: none; vertical-align: -3px; }
-.b15-suffix { margin-right: 8px; color: #999; font-weight: 600; font-size: 15px; }
 .b15-radios { margin: -4px 0 8px; }
 .b15-radios .MuiFormControlLabel-label { font: 400 13px/1.2 Roboto, Helvetica, Arial, sans-serif; color: #212529; }
 .b15-count { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin: 4px 0 0; font: 700 12px/1 Roboto, Helvetica, Arial, sans-serif; color: #777; }
@@ -143,9 +140,6 @@ p { color: var(--ink-body); }
 .b15-licence-body { display: grid; gap: 12px; padding: 18px 16px; }
 .b15-packs-head { display: flex; justify-content: space-between; align-items: center; color: #888; font-size: 15px; }
 .b15-packs-head span { font-size: 12.5px; color: #555; }
-.b15-pack { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid #ddd; border-radius: 4px; background: #ebebeb; color: #212529; font-size: 16px; }
-.b15-pack.is-prize { min-height: 86px; font-size: 18px; }
-.b15-pack .rnc-icon { color: #555; }
 .b15-thumb { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #ddd; border-radius: 4px; background: #f4f4f4; color: #aaa; font-size: 22px; }
 .b15-grow { flex: 1; }
 .b15-right { display: flex; justify-content: flex-end; }
@@ -162,3 +156,24 @@ p { color: var(--ink-body); }
 @media (max-width: 640px) {
   .b15-brand { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* Builder 1.5 demo: rows that open (ticket packs, prizes), as the live builder's accordions */
+.b15-row { border: 2px solid #dfdfdf; border-radius: 4px; background: #f2f2f2; }
+.b15-row.is-prize { background: #ebebeb; border-width: 1px; }
+.b15-row-head { display: flex; align-items: center; gap: 4px; min-height: 46px; padding: 0 6px 0 0; }
+.b15-row.is-prize .b15-row-head { min-height: 86px; }
+.b15-row-toggle { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: inherit; padding: 0 12px; border: 0; background: none; color: #212529; font: 400 16px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align: left; cursor: pointer; }
+.b15-row.is-prize .b15-row-toggle { font-size: 18px; }
+.b15-row-toggle .rnc-icon { color: #888; flex: none; }
+.b15-icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 4px; background: none; color: #555; cursor: pointer; transition: background-color .2s ease; }
+.b15-icon-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .06); }
+.b15-icon-btn:disabled { color: #ccc; cursor: default; }
+.b15-chevron .rnc-icon { transform: rotate(90deg); transition: transform .2s ease; }
+.b15-row.is-open .b15-chevron .rnc-icon { transform: rotate(-90deg); }
+.b15-row-body { display: grid; gap: 16px; padding: 12px 12px 16px; border-top: 1px solid #dfdfdf; background: #fff; }
+.b15-link { padding: 2px 4px; border: 0; background: none; color: #555; font: inherit; cursor: pointer; transition: color .2s ease; }
+.b15-link:hover { color: #000; }
+.b15-toggle .MuiFormControlLabel-label { font-size: 13px; }
+.b15-licence-head .MuiFormControlLabel-root { margin: 0 0 0 -6px; }
+.b15-licence-head .rnc-brief-tip .rnc-field-tip { color: rgba(255, 255, 255, .7); }
+.b15-grid.is-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }

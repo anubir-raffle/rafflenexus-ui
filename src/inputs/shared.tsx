@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Icon } from '../components/Icon';
 import { CharCount, useFieldId } from '../components/Field';
 import { cx } from '../utils';
-import { RncInputsTheme } from './theme';
+import { RncInputsTheme, useInputsLook } from './theme';
 
 export { useFieldId };
 
@@ -90,9 +90,28 @@ export interface FieldFrameProps {
   children: ReactNode;
 }
 
+/** The label MUI should float on the outline: the field's label in Builder 1.5's look, none in the design system's. */
+export function useFloatingLabel(label: ReactNode): ReactNode | undefined {
+  return useInputsLook() === '1.5' ? label : undefined;
+}
+
 /** Label row (with the optional info button), then the MUI control, all in the design system's theme. */
 export function FieldFrame({ id, label, hideLabel, tooltip, review, copyable, onCopyClick, className, children }: FieldFrameProps) {
   const hasLabel = label != null && label !== '' && label !== false;
+  // Builder 1.5: the label floats on the outline (each input passes it to MUI), the info icon sits inside the field at the
+  // end, and a locked field copies on click with no Copy button, as the live builder does.
+  if (useInputsLook() === '1.5') {
+    return (
+      <RncInputsTheme>
+        <div className={cx('rnc-field', 'rnc-mui-field', 'is-15', review ? 'is-review' : null, tooltip ? 'has-tip' : null, className)}>
+          <div className="rnc-mui-control" onClick={onCopyClick} style={{ width: '100%', cursor: copyable ? 'pointer' : undefined }}>
+            {children}
+            {tooltip ? <FieldTip title={tooltip} label={label} className="is-inside" /> : null}
+          </div>
+        </div>
+      </RncInputsTheme>
+    );
+  }
   return (
     <RncInputsTheme>
       <div className={cx('rnc-field', 'rnc-mui-field', review ? 'is-review' : null, className)}>

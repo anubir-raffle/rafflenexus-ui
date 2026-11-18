@@ -2,7 +2,7 @@ import { Component, type CSSProperties, type ReactNode } from 'react';
 import { Field } from 'react-final-form';
 import { cx } from '../utils';
 import { FieldTip, type FinalFormMeta } from './shared';
-import { RncInputsTheme } from './theme';
+import { RncInputsTheme, useInputsLook } from './theme';
 
 export interface FinalFormErrorProps {
   meta: FinalFormMeta;
@@ -32,9 +32,10 @@ export interface BriefToolTipProps {
 /** An info button that opens a tooltip; for section headings. (The source file is TooltipBriefForm.jsx.) */
 export function BriefToolTip({ title, children, style }: BriefToolTipProps) {
   const tooltipContent = children || title;
+  const look = useInputsLook();
   return (
     <RncInputsTheme>
-      <span style={{ display: 'inline-block', marginLeft: '4px', verticalAlign: 'middle', ...style }}>
+      <span className={cx('rnc-brief-tip', look === '1.5' && 'is-15')} style={{ display: 'inline-block', marginLeft: '4px', verticalAlign: 'middle', ...style }}>
         <FieldTip title={tooltipContent} />
       </span>
     </RncInputsTheme>

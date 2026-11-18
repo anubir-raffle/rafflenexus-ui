@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { InputAdornment, TextField } from '@mui/material';
-import { copyToClipboard, FieldFrame, useFieldId, type FinalFormInput, type FinalFormMeta } from './shared';
+import { copyToClipboard, FieldFrame, useFieldId, useFloatingLabel, type FinalFormInput, type FinalFormMeta } from './shared';
 
 export interface InputMaskedProps {
   /** react-final-form's `input`. Its value is shown and updated with spaces removed. */
@@ -54,6 +54,7 @@ export function InputMasked({
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputWidth, setInputWidth] = useState('auto');
   const id = useFieldId();
+  const floating = useFloatingLabel(label);
 
   const measure = (text: string) => {
     if (!measureRef.current) return;
@@ -81,6 +82,7 @@ export function InputMasked({
     <FieldFrame id={id} label={label || 'Label'} tooltip={tooltip} review={disabledAll} copyable={disabledAll} onCopyClick={handleCopyOnClick}>
       <TextField
         id={id}
+        label={floating}
         value={input?.value || ''}
         onChange={(e) => {
           if (post && e.target.value.length === maxLength) return;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TextField } from '@mui/material';
-import { copyToClipboard, FieldFrame, useFieldId, withCount, type FinalFormInput } from './shared';
+import { copyToClipboard, FieldFrame, useFieldId, useFloatingLabel, withCount, type FinalFormInput } from './shared';
 
 export interface TextAreaProps {
   disabled?: boolean;
@@ -37,6 +37,7 @@ export function TextArea({
   ...rest
 }: TextAreaProps) {
   const id = useFieldId(rest.id);
+  const floating = useFloatingLabel(label);
   const current = value ?? input?.value ?? '';
   const counted = !!maxLength && showCount && !disabledAll;
   const copy = () => { if (disabledAll && current) copyToClipboard(String(current)); };
@@ -46,6 +47,7 @@ export function TextArea({
         minRows={4}
         {...rest}
         id={id}
+        label={floating}
         multiline
         fullWidth
         error={Boolean(error)}

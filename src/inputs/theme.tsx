@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type {} from '@mui/x-date-pickers/themeAugmentation';
 import { tokens } from '../generated/tokens';
@@ -123,7 +123,57 @@ export const rncInputsTheme = createTheme({
   },
 });
 
-/** Wraps the inputs in the design system's MUI theme, so they look the same whatever theme the app uses. */
-export function RncInputsTheme({ children }: { children: ReactNode }) {
-  return <ThemeProvider theme={rncInputsTheme}>{children}</ThemeProvider>;
+/**
+ * Builder 1.5 (Miguel, 2026-11-18): the live Raffle Builder's fields as they are today, read on 2026-11-18. MUI's own look:
+ * the label floats on the outline, a 56px field, a 2px light outline, grey text when locked, MUI's red errors, and white
+ * tooltip cards that can carry an example image. Its own colours on purpose: it has to look like the app it replaces.
+ */
+export const rncInputsTheme15 = createTheme({
+  palette: { primary: { main: '#1976d2' }, error: { main: '#d32f2f' }, text: { primary: 'rgb(85, 85, 85)' } },
+  typography: { fontFamily: 'Roboto, Helvetica, Arial, sans-serif' },
+  components: {
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          background: '#ffffff', color: 'rgb(85, 85, 85)',
+          '& .MuiOutlinedInput-notchedOutline': { borderWidth: 2, borderColor: 'rgba(0, 0, 0, 0.12)', transition: 'border-color .2s ease' },
+          '&:hover:not(.Mui-disabled):not(.Mui-focused):not(.Mui-error) .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(0, 0, 0, 0.3)' },
+          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(0, 0, 0, 0.12)' },
+        },
+      },
+    },
+    MuiInputLabel: { styleOverrides: { root: { color: 'rgba(104, 104, 104, 0.7)' } } },
+    MuiInputAdornment: { styleOverrides: { root: { color: '#888', '& .MuiTypography-root': { color: '#888', fontWeight: 600 } } } },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          boxSizing: 'border-box', maxWidth: 360, padding: 12, border: '1px solid #e4e5e7', borderRadius: 6, background: '#ffffff',
+          boxShadow: '0 4px 18px rgba(0, 0, 0, 0.16)', font: '400 13px/1.45 Roboto, Helvetica, Arial, sans-serif', color: '#444',
+          '& img': { display: 'block', width: '100%', height: 'auto', marginBottom: 8, borderRadius: 4, border: '1px solid #eee' },
+        },
+        arrow: { color: '#ffffff', '&::before': { border: '1px solid #e4e5e7' } },
+      },
+    },
+  },
+});
+
+/** Which inputs look to use: `rnc` (the design system's, default) or `1.5` (Builder 1.5, the live builder's). */
+export type InputsLook = 'rnc' | '1.5';
+const InputsLookContext = createContext<InputsLook>('rnc');
+/** The inputs look in force here (set by the nearest `RncInputsTheme look`). */
+export const useInputsLook = () => useContext(InputsLookContext);
+
+/**
+ * Wraps the inputs in the design system's MUI theme, so they look the same whatever theme the app uses.
+ * `look="1.5"` gives every input inside it Builder 1.5's look (floating labels, the info icon inside the field, grey
+ * locked fields that copy on click); inputs inside keep the look of the nearest wrapper.
+ */
+export function RncInputsTheme({ look, children }: { look?: InputsLook; children: ReactNode }) {
+  const inherited = useContext(InputsLookContext);
+  const current = look ?? inherited;
+  return (
+    <InputsLookContext.Provider value={current}>
+      <ThemeProvider theme={current === '1.5' ? rncInputsTheme15 : rncInputsTheme}>{children}</ThemeProvider>
+    </InputsLookContext.Provider>
+  );
 }
