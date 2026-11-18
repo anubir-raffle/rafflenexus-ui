@@ -101,9 +101,16 @@ function T({ name, label, tooltip, locked, validate, helperText, multiline, type
 const Masked = ({ name, label, pre, post, tooltip, locked, helperText }: { name: string; label: string; pre?: string; post?: string; tooltip?: ReactNode; locked: boolean; helperText?: ReactNode }) => (
   <Field name={name}>{({ input, meta }) => <InputMasked input={input} meta={meta} label={label} pre={pre} post={post} tooltip={tooltip} disabledAll={locked} helperText={helperText} />}</Field>
 );
-const DateField = ({ name, label, locked }: { name: string; label: string; locked: boolean }) => (
-  <Field name={name} validate={required}>{({ input, meta }) => <DatePicker input={input} meta={meta} label={label} disabled={locked} helperText={!locked && meta.error ? meta.error : undefined} />}</Field>
+// The helper under a field, as live; while it's empty and required, the error takes its place (as live).
+const DateField = ({ name, label, locked, helper }: { name: string; label: string; locked: boolean; helper?: string }) => (
+  <Field name={name} validate={required}>{({ input, meta }) => <DatePicker input={input} meta={meta} label={label} disabled={locked} helperText={!locked && meta.error ? meta.error : helper} />}</Field>
 );
+// Helper text under the Dates fields: the live wording (Sales Close At) and the Draw Location note Anubir is adding
+// (#raffle-builder, 2026-11-18, Bernadette's wording; Mark and Amanda to confirm).
+const HELP = {
+  salesClose: 'For a midnight deadline, set the time to 11:59:59 PM on the selected date.',
+  location: 'Please provide the physical address where the draw will take place. This should be the in-person location of the draw, not an online or virtual location.',
+};
 
 const Upload = ({ label, src, locked }: { label: string; src?: string; locked: boolean }) => (
   <div className="b15-upload">
@@ -381,9 +388,9 @@ export function Builder15Demo() {
             <WizardSection title="Dates" tooltip={<BriefToolTip title={TIPS.dates} />} description="*All dates and times are in PST (Pacific), local to British Columbia, Canada">
               <div className="b15-grid is-2">
                 <DateField name="salesStart" label="Sales Start At" locked={locked} />
-                <DateField name="salesClose" label="Sales Close At" locked={locked} />
+                <DateField name="salesClose" label="Sales Close At" locked={locked} helper={HELP.salesClose} />
                 <DateField name="drawAt" label="Final Draws Are At" locked={locked} />
-                <T name="location" label="Draw Location" locked={locked} />
+                <T name="location" label="Draw Location" locked={locked} helperText={HELP.location} />
               </div>
             </WizardSection>
           </Wizard.Page>
