@@ -849,12 +849,16 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
   --v15-green: #63e44d; --v15-grey: #d1d3d7; --v15-black: #202020; --v15-dark: #212529;
   width: 100%; max-width: min(100%, 1176px); margin-inline: auto; gap: 0; font-family: var(--v15-font); color: #212529;
 }
-/* QA top bar: grey, full width, stays at the top. In the page's flow, so on phones it makes room for itself instead of covering
-   the raffle's name (Miguel, 2026-11-17: "sure fix it"). The box-shadow paints the full width without a sideways scroll. */
+/* QA top bar: grey, fixed across the top of the window like the live builder; the app's page keeps room for it, as today.
+   Where it would wrap to two rows (under 900px) it joins the page's flow and stays at the top, so it makes room for itself
+   instead of covering the raffle's name (Miguel, 2026-11-17: "sure fix it"). */
 .rnc-wizard.is-v15 .rnc-wizard-topbar {
-  position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; align-items: center; gap: 10px .7rem; box-sizing: border-box;
-  min-height: 62px; margin-bottom: 18px; padding: 12px 0; background: rgb(113, 108, 108); color: #fff;
-  box-shadow: 0 0 0 100vmax rgb(113, 108, 108); clip-path: inset(0 -100vmax); font: 400 15.2px/1 var(--v15-font);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; flex-wrap: wrap; align-items: center; gap: 10px .7rem;
+  box-sizing: border-box; min-height: 56px; padding: 10px 20px; background: rgb(113, 108, 108); color: #fff; font: 400 15.2px/1 var(--v15-font);
+}
+@media (max-width: 900px) {
+  /* In the flow: the box-shadow paints the grey across the window without a sideways scroll */
+  .rnc-wizard.is-v15 .rnc-wizard-topbar { position: sticky; margin-bottom: 18px; padding-inline: 0; box-shadow: 0 0 0 100vmax rgb(113, 108, 108); clip-path: inset(0 -100vmax); }
 }
 .rnc-wizard.is-v15 .rnc-wizard-back { display: grid; place-items: center; width: 32px; height: 32px; margin-right: calc(.75rem - .7rem); border: 0; border-radius: 8px; background: none; color: #fff; cursor: pointer; transition: background-color .2s ease; }
 .rnc-wizard.is-v15 .rnc-wizard-back:hover { background: rgba(255, 255, 255, .12); }
@@ -869,7 +873,7 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
 .rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn-primary { background: var(--v15-blue); color: #fff; }
 .rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn-secondary { background: var(--v15-grey); color: #000; font-weight: 400; }
 .rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-btn.is-complete { background: var(--v15-green); color: #0d1116; }
-.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-avatar { box-shadow: 0 0 0 3px #fff; }
+.rnc-wizard.is-v15 .rnc-wizard-topbar .rnc-avatar-pic { box-shadow: 0 0 0 3px #fff; }
 /* Deadline: right-aligned above the card, grey, the date in bold; overdue reads PAST DUE in red. No icon, as live. */
 .rnc-wizard.is-v15 .rnc-wizard-notice { margin-bottom: .5rem; font: 500 16px/24px var(--v15-font); letter-spacing: .01em; }
 .rnc-wizard.is-v15 .rnc-wizard-deadline { gap: 4px; color: #6c757d; }
@@ -894,15 +898,15 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
 .rnc-wizard.is-v15 .rnc-wizard-progress { display: none; }
 /* Step bar: a pale strip, the steps spread edge to edge, a 25px circle over an uppercase name, a short bar under the current one. */
 .rnc-wizard.is-v15 .rnc-wizard-steps { --steps-bg: #f9fafb; }
-.rnc-wizard.is-v15 .rnc-wizard-steps ol { justify-content: space-between; gap: 0; min-width: 100%; box-sizing: border-box; padding: 0 1rem; }
+.rnc-wizard.is-v15 .rnc-wizard-steps ol { justify-content: space-between; gap: 0; min-width: 100%; box-sizing: border-box; padding: 0; }
 .rnc-wizard.is-v15 .rnc-wizard-steps li { flex: 0 0 110px; min-width: 110px; }
 .rnc-wizard.is-v15 .rnc-wizard-steps li::before { display: none; }
-.rnc-wizard.is-v15 .rnc-wizard-step { gap: 10px; height: 90px; padding: 20px 0 0; border-radius: 0; color: var(--v15-label); font: 700 .8rem/1 var(--v15-font); letter-spacing: .16px; text-transform: uppercase; }
+.rnc-wizard.is-v15 .rnc-wizard-step { align-content: start; gap: 10px; height: 90px; padding: 21px 0 0; border-radius: 0; color: var(--v15-label); font: 700 .8rem/1 var(--v15-font); letter-spacing: .16px; text-transform: uppercase; }
 .rnc-wizard.is-v15 .rnc-wizard-step:hover, .rnc-wizard.is-v15 .rnc-wizard-step.is-locked:hover { background: none; }
 .rnc-wizard.is-v15 .rnc-wizard-step:hover .rnc-wizard-step-name { color: var(--v15-ink); }
 .rnc-wizard.is-v15 .rnc-wizard-step-name { transition: color .2s ease; }
 .rnc-wizard.is-v15 .rnc-wizard-step[aria-current="step"] { color: var(--v15-label); font-weight: 700; }
-.rnc-wizard.is-v15 .rnc-wizard-step::after { bottom: 10px; width: 50px; height: 5px; margin-left: -25px; border-radius: 31px; }
+.rnc-wizard.is-v15 .rnc-wizard-step::after { bottom: 4px; width: 50px; height: 5px; margin-left: -25px; border-radius: 31px; }
 .rnc-wizard.is-v15 .rnc-wizard-step[aria-current="step"]::after { background: var(--v15-blue); }
 .rnc-wizard.is-v15 .rnc-wizard-step-dot { width: 25px; height: 25px; background: #f4f4f4; color: #fff; }
 .rnc-wizard.is-v15 .rnc-wizard-step-dot .rnc-icon { width: 16px; height: 16px; stroke: currentColor; stroke-width: 10; }
@@ -914,13 +918,13 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
 .rnc-wizard.is-v15 .rnc-wizard-step.is-locked { color: var(--v15-label); cursor: pointer; }
 /* Step content: 2rem around it; section titles as the app's h5 (sub-1, sub-2 smaller), the explainer under them. */
 .rnc-wizard.is-v15 .rnc-wizard-body { padding: 2rem; }
-.rnc-wizard.is-v15 .rnc-wizard-section + .rnc-wizard-section { margin-top: 2rem; }
+.rnc-wizard.is-v15 .rnc-wizard-section + .rnc-wizard-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #ececec; }
 .rnc-wizard.is-v15 .rnc-wizard-section-head { min-height: 0; margin-top: 10px; }
 .rnc-wizard.is-v15 .rnc-wizard-section-title { font: 700 1.5rem/1.2 var(--v15-font); letter-spacing: -.006em; color: var(--v15-ink); }
 .rnc-wizard.is-v15 .rnc-wizard-section.is-md .rnc-wizard-section-title { font-size: 1.1rem; }
 .rnc-wizard.is-v15 .rnc-wizard-section.is-sm .rnc-wizard-section-title { font-size: .95rem; color: #888; }
 .rnc-wizard.is-v15 .rnc-wizard-section-desc { max-width: none; margin-top: 4px; font: 500 14.4px/1.2 var(--v15-font); color: #555; }
-.rnc-wizard.is-v15 .rnc-wizard-section-body { gap: 16px; margin-top: 16px; }
+.rnc-wizard.is-v15 .rnc-wizard-section-body { gap: 16px; margin-top: 28px; }
 /* Footer: a faint band, the save status on the left; Prev and Next light grey, Review and Submit! near-black, Complete Form green. */
 .rnc-wizard.is-v15 .rnc-wizard-foot { padding: 20px 35px; border-radius: 0; background: rgba(33, 37, 41, .03); }
 .rnc-wizard.is-v15 .rnc-wizard-save { gap: .5rem; font: 500 12.8px/1.5 var(--v15-font); letter-spacing: .01em; color: var(--v15-muted); }
@@ -938,7 +942,8 @@ button.rnc-tbtn { border: 0; padding: 0; background: none; font-family: inherit;
 .rnc-wizard.is-v15 .rnc-wizard-enter.is-moved, .rnc-wizard.is-v15 .rnc-wizard-enter.is-moved .rnc-wizard-section, .rnc-wizard.is-v15 .rnc-wizard-step-dot.is-pop { animation: none; }
 @media (max-width: 640px) {
   .rnc-wizard.is-v15 .rnc-wizard-topbar { padding-block: 10px; }
-  .rnc-wizard.is-v15 .rnc-wizard-head { flex-wrap: wrap; padding: 16px; }
+  .rnc-wizard.is-v15 .rnc-wizard-head { padding: 16px; }
+  .rnc-wizard.is-v15 .rnc-wizard-logos img + img { margin-left: 10px; padding-left: 0; border-left: 0; }
   .rnc-wizard.is-v15 .rnc-wizard-title { font-size: 1.5rem; }
   .rnc-wizard.is-v15 .rnc-wizard-steps ol { justify-content: flex-start; min-width: max-content; padding: 0 .5rem; }
   .rnc-wizard.is-v15 .rnc-wizard-body { padding: 1.25rem 1rem; }

@@ -91,3 +91,74 @@ p { color: var(--ink-body); }
 
 /* The Raffle Builder on its own page: full width, a small gutter. */
 .demo-builder-page { box-sizing: border-box; min-height: 100vh; padding: clamp(12px, 2vw, 24px); background: var(--ground); }
+
+/* Builder page: pick Builder 1.5 or 2.0 */
+.demo-builder-versions { margin-bottom: 16px; }
+.demo-builder-versions .rnc-btn[aria-pressed="false"] { background: transparent; color: var(--action); }
+
+/* Builder 1.5 demo (Builder15Demo.tsx). The page and the step content stand in for the live app's own (its Bootstrap page,
+   MUI fields and styled-components); none of this ships in the package. Values from platform/raffle-builder-1.5/ref. */
+.demo-builder-page.is-b15 { padding: 0; background: none; }
+.demo-builder-page.is-b15 .demo-builder-versions { position: relative; z-index: 20; margin: 0; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e4e5e7; }
+.b15-page { position: relative; min-height: 100vh; padding: 0 clamp(12px, 3vw, 72px) 48px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.b15-page.is-qa { background: #f2f2f2; transform: translateZ(0); }
+@media (min-width: 901px) { .b15-page.is-qa { padding-top: 70px; } } /* the fixed QA bar sits at the top of the demo, under the version picker, as it sits at the top of the app */
+.b15-page.is-client { background: #ccc; }
+.b15-demo-controls { padding: 12px 0; }
+.b15-client-name { display: block; width: fit-content; margin-left: auto; color: #161e29; font-weight: 500; text-decoration: none; }
+.b15-page.is-client .rnc-wizard.is-v15 { margin-top: 24px; }
+.b15-adorn, .b15-adorn .MuiTypography-root { color: #888; }
+.b15-info { color: #aaa; flex: none; vertical-align: -3px; }
+.b15-suffix { margin-right: 8px; color: #999; font-weight: 600; font-size: 15px; }
+.b15-radios { margin: -4px 0 8px; }
+.b15-radios .MuiFormControlLabel-label { font: 400 13px/1.2 Roboto, Helvetica, Arial, sans-serif; color: #212529; }
+.b15-count { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin: 4px 0 0; font: 700 12px/1 Roboto, Helvetica, Arial, sans-serif; color: #777; }
+.b15-count .rnc-icon { color: #63e44d; }
+.b15-brand { display: grid; grid-template-columns: minmax(120px, 24%) 1fr; gap: 24px 16px; align-items: start; color: #555; font-size: 15px; }
+.b15-upload { display: grid; justify-items: start; gap: 8px; }
+.b15-upload img { height: 56px; width: auto; }
+.b15-grey-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 0; border-radius: 4px; background: #d1d3d7; color: #212529; font: 400 14px/1.3 inherit; cursor: pointer; transition: filter .2s ease; }
+.b15-grey-btn:hover { filter: brightness(.95); }
+.b15-grey-btn:disabled { opacity: .55; cursor: default; }
+.b15-grey-btn.is-lg { padding: 8px 16px; font-weight: 600; color: #fff; background: #c5c7cb; }
+.b15-outline-btn { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #555; font: 600 13px/1 inherit; cursor: pointer; transition: border-color .2s ease; }
+.b15-outline-btn:disabled { color: #bbb; cursor: default; }
+.b15-social { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; }
+.b15-social-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: #fff; font: 700 15px/1 Arial, sans-serif; }
+.b15-slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.b15-slides img { width: 100%; aspect-ratio: 650 / 500; object-fit: cover; border-radius: 6px; }
+.b15-drop { display: grid; justify-items: center; gap: 6px; padding: 56px 16px; border: 3px dashed #e3e3e3; border-radius: 6px; text-align: center; color: #212529; }
+.b15-drop .rnc-icon { color: #6aa7ff; }
+.b15-drop h3 { margin: 8px 0 4px; font: 700 26px/1.2 inherit; }
+.b15-drop p { margin: 0; font-size: 16px; }
+.b15-red { color: #e44d5c; }
+.b15-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 24px; }
+.b15-grid.is-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 8px; }
+.b15-licence { border: 4px solid #4189cf; border-radius: 2px; background: #fff; }
+.b15-licence.is-5050 { border-color: #42cb7b; }
+.b15-licence-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 14px; background: #4189cf; color: #fff; font-size: 17px; }
+.b15-licence.is-5050 .b15-licence-head { background: #42cb7b; color: #2a2a2a; }
+.b15-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; opacity: .8; }
+.b15-toggle i { width: 30px; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .55); }
+.b15-licence-body { display: grid; gap: 12px; padding: 18px 16px; }
+.b15-packs-head { display: flex; justify-content: space-between; align-items: center; color: #888; font-size: 15px; }
+.b15-packs-head span { font-size: 12.5px; color: #555; }
+.b15-pack { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid #ddd; border-radius: 4px; background: #ebebeb; color: #212529; font-size: 16px; }
+.b15-pack.is-prize { min-height: 86px; font-size: 18px; }
+.b15-pack .rnc-icon { color: #555; }
+.b15-thumb { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #ddd; border-radius: 4px; background: #f4f4f4; color: #aaa; font-size: 22px; }
+.b15-grow { flex: 1; }
+.b15-right { display: flex; justify-content: flex-end; }
+.b15-empty { display: grid; justify-items: center; gap: 12px; padding: 48px 16px; text-align: center; }
+.b15-empty h3 { margin: 0; font: 700 22px/1.2 inherit; color: #212529; }
+.b15-empty p { margin: 0; font-size: 16px; }
+.b15-alert-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .4); }
+.b15-alert { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 10px; width: min(100%, 512px); box-sizing: border-box; padding: 20px 22px 16px; border-radius: 4px; background: #fff; color: #545454; }
+.b15-alert-icon { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #e44d5c; border-radius: 50%; color: #e44d5c; }
+.b15-alert h2 { margin: 0; font: 600 20px/22px inherit; color: #545454; }
+.b15-alert p { grid-column: 1 / -1; margin: 0; font-size: 16px; }
+.b15-alert-close { position: absolute; top: 16px; right: 18px; border: 0; background: none; color: #555; cursor: pointer; }
+.b15-alert-ok { grid-column: 1 / -1; justify-self: end; border: 0; background: none; color: #1976d2; font: 700 16px/1 inherit; cursor: pointer; padding: 6px; }
+@media (max-width: 640px) {
+  .b15-brand { grid-template-columns: 1fr; gap: 8px; }
+}
