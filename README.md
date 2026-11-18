@@ -348,6 +348,39 @@ export default function Wizard(props) {
 Wizard.Page = DSWizard.Page;
 ```
 
+### Builder 1.5: the live builder, from the package (1.5.1)
+
+Builder 1.5 is today's Raffle Builder (1.0) drawn by the package, so each small improvement after it ships as a package
+release. Release 1 looks and behaves like the live builder as read on 2026-11-17/18: swapping it in should change nothing
+people can see. Builder 2.0 is the `layout="v2"` redesign above.
+
+Three switches, all off by default (v1, v2 and the design system's look don't change):
+
+| Part | Switch | What it gives |
+| --- | --- | --- |
+| Wizard | `layout="v1.5"` | The live card, header (check icon, name, organisation, logos), step strip (25px circles, uppercase names, the short bar under the current step), deadline, footer (`Prev`, `Next`, `Review`, `Submit!`, `Complete Form`, "Saving....", "last saved …"). Review works as in v1: locked in the client view until every step is done, hidden in QA. |
+| Inputs | `<RncInputsTheme look="1.5">` around the form | The live fields: MUI's floating labels, the info icon inside the field (tooltips can carry an example image), grey locked fields that copy on click with "Copied!", grey semibold prefixes. Same components and props as `/inputs`. |
+| Alerts | `configureSweetAlert({ look: '1.5' })` | The live SweetAlert: icon, title and close on one line, OK as blue text. Same `SweetAlert` API. |
+
+**Swapping the builder over (once):**
+
+1. `npm install @rafflenexuscanada/design-system@1.5.1` and import `@rafflenexuscanada/design-system/styles.css` once.
+2. At startup: `configureSweetAlert({ look: '1.5', saveUserSettings, pushEscapeLayer })`.
+3. Wrap the brief form page in `<RncInputsTheme look="1.5">…</RncInputsTheme>`.
+4. Point `BriefForm/Wizard.jsx` at the package as in the example above, and add `layout="v1.5"`. Keep the labels at their
+   1.5 defaults (don't pass `submitLabel` etc. unless you want to change them).
+5. Re-export the shared inputs from the package (see "Swapping them in without touching the brief form" under `/inputs`).
+6. The QA top bar: keep the app's own, or pass the package's as `toolbar` (it renders in v1.5):
+   `<WizardToolbar product={null} mark={null} back={…} statusAt="start" status={<StatusPill tone="review">Ready for QA</StatusPill>}
+   actions={<><Button className="is-complete" size="sm" startIcon="check-circle">Complete Form</Button><Button variant="secondary" size="sm" startIcon="lock-simple">Enable Editing</Button><Button size="sm" startIcon="download-simple">Download Images</Button><Avatar size="md" alt={user.name} /></>} />`.
+7. The page colour is the app's: give the brief form page `#f2f2f2` (1.0's Wizard painted `document.body` `#ccc`; 1.5 doesn't).
+
+The step pages (their fields, words, uploads, licences, prizes) stay in the app. Words inside them aren't the package's.
+
+**Where 1.5 differs from 1.0 on purpose:** under 900px wide the QA top bar sits in the page's flow, so it no longer covers
+the raffle's name on phones; the Wizard doesn't paint the page or keep a per-second countdown; quirks listed in the
+Wizard handoff stay out (Export JSON modal, `getStatus`).
+
 ### V2: the Raffle Builder layout
 
 `layout="v2"` gives the Raffle Builder of RNC V2.1 (the design system's `Wizard` card, V2): a top bar, a rail with the raffle, "4 of 5 sections complete" with a bar, the steps with one-line summaries and room for QA checks, then the step's title and intro, each section on a white panel, a live site preview beside the Website step, and a sticky footer. It's fluid: the columns are proportional and it responds to its own width (container queries), so it fits beside the app's sidebar; below about 860px the rail's steps scroll sideways above the step.

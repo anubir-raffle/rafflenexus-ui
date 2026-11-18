@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1 (2026-11-18)
+
+**Builder 1.5:** the live Raffle Builder, drawn by the package, so small improvements can ship as releases (README, "Builder 1.5"). Release 1 matches the live builder as read on 2026-11-17/18. The package version follows the Builder from here (Miguel): 1.5.x for Builder 1.5.
+
+- `Wizard` `layout="v1.5"` (`WizardLayout` type): the live card, header, step strip, deadline and footer, with the live words (`Prev`, `Review`, `Submit!`, `Complete Form`, "Saving....", "last saved …"). Review works as in v1. The toolbar renders in v1.5 too; under 900px the QA bar sits in the page's flow so it no longer covers the raffle's name on phones. New props for every layout: `savingLabel`, `lastSavedLabel`. Footer buttons carry `rnc-wizard-prev/-next/-review/-complete/-submit`.
+- `WizardToolbar`: `statusAt="start"` puts the status after the back arrow; no product span when `product` and `mark` are null.
+- `/inputs`: `RncInputsTheme look="1.5"` (`rncInputsTheme15`, `useInputsLook`, `InputsLook`): floating labels, the info icon inside the field (tooltips can carry an example image), grey locked fields that copy on click with "Copied!" and no Copy button, grey semibold prefixes and a bold value in `InputMasked`, `BriefToolTip` as a small grey icon. The default look is unchanged.
+- `/alerts`: `configureSweetAlert({ look: '1.5' })`: the live SweetAlert look (icon, title and close on one line, OK as blue text).
+- The demo's `builder.html` picks Builder 1.5 or 2.0; Builder 1.5 has client and QA views with the live builder's tooltips, date pickers, licences and prizes.
+
 ## 0.8.0 (2026-11-02)
 
 - Synced with the design system: figures in DM Sans, no dotted rule under jackpots. Updated: tokens, component styles.
