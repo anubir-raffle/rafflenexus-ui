@@ -44,7 +44,7 @@ export function Hero() {
 
 ## Components
 
-> **Looking for `TextInput`, `DatePicker`, `InputMasked`, the MUI `Switch`, `SweetAlert`, `ReactTableComponent` or the setup form `Wizard`?** They're in separate entry points, not this one: `import { TextInput, Switch } from '@rafflenexuscanada/design-system/inputs'`, `import { SweetAlert } from '@rafflenexuscanada/design-system/alerts'` `import { ReactTableComponent } from '@rafflenexuscanada/design-system/tables'` and `import { Wizard } from '@rafflenexuscanada/design-system/wizard'`. See [Raffle Builder inputs](#raffle-builder-inputs-inputs), [Alert dialogs](#alert-dialogs-alerts) and [The Raffle Builder dashboard](#the-raffle-builder-dashboard-tables-buttons-avatars-sidebar). (`TextField` and `TextArea` below are the design system's simpler fields, with different props.)
+> **Looking for `TextInput`, `DatePicker`, `InputMasked`, the MUI `Switch`, `SweetAlert`, `ReactTableComponent` or the setup form `Wizard`?** They're in separate entry points, not this one: `import { TextInput, Switch } from '@rafflenexuscanada/design-system/inputs'`, `import { SweetAlert } from '@rafflenexuscanada/design-system/alerts'` `import { ReactTableComponent } from '@rafflenexuscanada/design-system/tables'` and `import { Wizard } from '@rafflenexuscanada/design-system/wizard'`. The dashboard's own parts (`DashboardTopBar`, `UserMenu`, `DashboardToolbar`, `BoardCard`…) are in `@rafflenexuscanada/design-system/dashboard`. See [Raffle Builder inputs](#raffle-builder-inputs-inputs), [Alert dialogs](#alert-dialogs-alerts) and [The Raffle Builder dashboard](#the-raffle-builder-dashboard-tables-buttons-avatars-sidebar). (`TextField` and `TextArea` below are the design system's simpler fields, with different props.)
 
 | Component | What it's for | Key props |
 | --- | --- | --- |
@@ -197,6 +197,89 @@ Every call except `loading` and `custom` takes the same extras as the app: `chec
 ## The Raffle Builder dashboard (tables, buttons, avatars, sidebar)
 
 The second Raffle Builder handoff: its dashboard table as a drop-in, one `Button` for its three button systems, an `Avatar`, and the extended `Sidebar`. The look is in the design system's `ScrollTable`, `Button`, `Avatar` and `AppNavigation` cards.
+
+### Dashboard 1.5: the live dashboard, from the package (1.5.2)
+
+Dashboard 1.5 is today's builder dashboard drawn by the package, so brand improvements can ship as package releases. 1.5.2
+covers the frame, the fields and the Live Board. It looks like the live dashboard as read on 2026-11-19, so swapping it in
+should change nothing people can see. The default looks don't change.
+
+| Part | How | What it draws |
+| --- | --- | --- |
+| The look switch | `<RncLook look="1.5">` around the app (or `look="1.5"` on one part) | `Sidebar`, `Button`, `Avatar`, `FilterChip` and `FilterChipGroup` in the live look. A part's own `look` wins. |
+| `Sidebar` | `look="1.5"` | The navy sidebar: 17px icons, the count pill, the bold current item, the green "New Setup Form" under the items, the footer at the bottom. 70px collapsed. A drawer below 980px. |
+| `SidebarWhatsNew` (`/dashboard`) | `footer={({ collapsed }) => <SidebarWhatsNew version="v1.9.4" collapsed={collapsed} onClick={…} />}` | The "What's New · v1.9.4" footer row. |
+| `DashboardTopBar` (`/dashboard`) | `icon`, `title`, `onMenuClick` (phones), `actions` | The white 50px bar with the grey page title. The ">" menu button shows below 980px when `onMenuClick` is set. |
+| `UserMenu` (`/dashboard`) | `name`, `email`, `avatar`, `items: { label, icon?, onSelect?, href? }[]`, `open`/`onOpenChange` (optional), `footer` | The avatar button and its menu. Arrow keys, Home, End and Escape work. |
+| `DashboardToolbar`, `ToolbarButton` (`/dashboard`) | `search: { value, onChange, placeholder?, icon? }`, children on the right; `ToolbarButton tone` `plain`, `blue`, `green`, `outline` | The grey search bar. Filter (plain), Sync Wrike (blue), Create New Ticket (green), Sort and All Creators (outline). |
+| `FilterChipGroup`, `FilterChip` | `look="1.5"`, `clearAllLabel="Clear All"` | "Hide Archived ×" and the red "Clear All". |
+| `Button` | `look="1.5"` | Blue `primary`, white outline `secondary`, 5px corners. `size="lg"` is the full-width "Generate Setup Form". |
+| `Avatar` | `look="1.5"`, `color` | Your colour for the person. The initials go black or white, whichever reads better. |
+| `FormCard`, `Callout` (`/dashboard`) | `title`, `as="form"`, `onSubmit`; `title`, children | The white "CREATE SETUP FORM" card. The light-blue banner on Rules of Play. |
+| `BoardColumns`, `BoardColumn`, `BoardCard`, `Tag` (`/dashboard`) | `BoardCard`: `title`, `client`, `province`, `due`, `overdue`, `progress`, `owner: { name, color, src? }`, `blocked`, `href`, `linkComponent`, `onClick` | The Live Board. Pass `progress={0}` for Not Started: the grey track shows, as live. The bar runs red to green (`progressColour`). |
+| Fields | `<RncInputsTheme look="dashboard">` | The Create Setup Form fields: the label above, a 2px grey outline, MUI's calendar, "Required" in red under the field. Rules of Play's select is the builder's `look="1.5"`. |
+
+The parts hold no state. Search text, filters, open menus and the current page all come from your app as props. Icons can be
+your own elements (the dashboard's Feather icons), since the package's icon set doesn't have most of them.
+
+**Swapping the dashboard over (in any order, one part at a time):**
+
+1. `npm install @rafflenexuscanada/design-system@1.5.2`. Keep `styles.css` imported once.
+2. Wrap the dashboard in `<RncLook look="1.5">`.
+3. Sidebar: `<Sidebar logo={<img src={logoWhite} alt="Raffle Nexus" />} items={items} linkComponent={Link} collapsed={…} onCollapsedChange={…} mobileOpen={…} onMobileOpenChange={…} primaryAction={{ label: 'New Setup Form', icon: <Plus size={15} />, href: '/dashboard/create-setup-form' }} footer={({ collapsed }) => <SidebarWhatsNew version={version} collapsed={collapsed} onClick={openChangelog} />} />`. Each item: `{ label, href, icon: <Columns size={17} />, current, badge }`. Reveal: `external: true, target: '_blank'`.
+4. Top bar: `<DashboardTopBar icon={<Columns size={16} strokeWidth={3} />} title="Live Board" onMenuClick={isPhone ? openMenu : undefined} actions={<UserMenu name={user.name} email={user.email} avatar={<Avatar alt={user.name} color={user.color} size={30} />} items={[…]} />} />`.
+5. Toolbars: `<DashboardToolbar search={{ value: q, onChange: setQ, placeholder: 'Search raffles...', icon: <Search size={16} /> }}>…chips and buttons…</DashboardToolbar>`.
+6. Live Board: `<BoardColumns>` with a `<BoardColumn title="Not Started">` per stage, and a `<BoardCard>` per form.
+7. Create Setup Form: wrap the form in `<RncInputsTheme look="dashboard">`, the card in `<FormCard as="form" title="Create Setup Form" onSubmit={…}>`, the submit in `<Button type="submit" size="lg" fullWidth>`. Pass labels as written live ("Client *").
+
+The page layout (fixed sidebar, the main column, padding) stays the app's. `demo/dashboard.html` shows all of it with sample data.
+
+### Dashboard 1.5 lists (1.5.3)
+
+All Setup Forms, Clients and Ticket Generator (with Create Ticket), in the live look. Same switch: inside `<RncLook look="1.5">`
+the table, status pills and timeline follow it; the rest is in `/dashboard`.
+
+| Part | How | What it draws |
+| --- | --- | --- |
+| `ReactTableComponent` | `look="1.5"` (or `RncLook`), your v6 columns unchanged | The grey header in small capitals with a chevron on the sorted column, 2px row lines, `-striped` odd rows, row hover. |
+| `StatusPill` | `look="1.5"`, `tone` `neutral` (Not Started), `progress` (In Progress, `value="0%"`), `review` (Ready for QA), `success` (Completed), `icon` | The live status buttons. |
+| `StepTimeline` | `look="1.5"`, `deadlineAfter` (the step the deadline falls after) | Dots and lines with "CREATED / Nov 19, 2026" under each; an arrow in the first green dot, a check in later ones; "Not set"; the red dashed deadline marker. |
+| `RowMenu` | `label` ("Actions for …"), `items: { label, icon?, onSelect?, href?, tone?: 'danger' \| 'muted' }[]`, `size` (`md` forms, `sm` tickets) | The ⋮ and its menu (Block Raffle red, Archive Raffle grey; Delete Ticket red text). |
+| `ToolbarMenu` | `label`, `icon`, `heading`, `items: { label, value, selected?, avatar? }[]`, `onSelect(value)`, `variant` (`list` Sort, `people` All Creators) | The Sort and All Creators dropdowns. |
+| `ProvinceToggle` | `provinces`, `selected`, `onChange(next)` | The AB MB ON SK chips (navy when on). |
+| `FilterPopover` | `open`, `onOpenChange`, `anchorRef` (the Filter button), children, `onReset`, `onApply` | The "Filter & Search" card, fixed under the Filter button (no toolbar can clip it). Escape, × or a click outside closes it and focus returns to Filter. Clicks in its own portals (a date calendar) don't close it. |
+| `FilterRow`, `FilterSwitch`, `FilterDates` | `FilterRow label="Provinces"` around chips or the owner menu; `FilterSwitch label checked onChange(checked)`; `FilterDates from={…} to={…}` with your two date pickers | The popover's two-column grid: the owner menu ("Everyone", a `ToolbarMenu variant="people"`), Hide Complete / Hide Archived / Show Archived Only switches, Ran From / Ran To. Your MUI date pickers inside `FilterDates` take the live 28px look. |
+| `Tag tone="grey"`, `MutedId`, `TicketInfo` (`onOpen` makes the name open the saved ticket), `DateTimeCell`, `CellButton` (the grey Unarchive) | | The Clients province chip and Wrike ID; the ticket's logo, name and "generated by"; a date with the time under it. |
+| `ProvinceToggle` on Clients | `variant="soft"`, `toggles: [{ label: 'Archived', pressed, onChange }]` | Live v1.18 Clients chips: the provinces in the list, then Archived. A province `Tag` takes `short="BC"`, which shows under 768px. |
+| `ProvinceTiles` | `provinces: { code, name }[]`, `onSelect(code)`, `selected` | The old Create Ticket tiles (before live v1.18). Live now starts with `TicketStart`. |
+
+Menus keep their keyboard behaviour (arrows, Home, End, Escape returns focus) and flip to stay on screen near the window's edge.
+
+**Panels and What's New.** Opening a raffle or a client slides a 400px panel in from the right.
+- `Flyout` (`open`, `onClose`, `title`, `eyebrow`, `eyebrowTone` (province), `tone="dark"` for the raffle panel). It closes from × or a click outside; Escape doesn't close it, as live (`closeOnEscape` to change that). It's built on `Offcanvas`, so focus moves in and comes back.
+- Inside it: `FactList` (Owner, Created, Deadline… rows), `ProgressRow`, `FlyoutSection` (RECIPIENTS (2), DETAILS with Edit, CONTACTS · 2 with Add contact), `Notice` (the amber "deadline has passed" note with its action), `PersonRow` (a recipient or a contact), `StateBadge` (Opened, In QA, Passed), `FlyoutTabs` (DETAILS / RAFFLES · 1), `FlyoutActions` with `FlyoutButton` (`variant` `outlined` or `contained`, `wide` for a full row).
+- `Changelog` (`entries: { version, date, author?, summary?, points }[]`) is the What's New page.
+- `OwnerPicker` (`people: { id, name, color?, src?, sub? }[]`, `value`, `onChange(id)`, `title`): the owner row's dropdown. A search box filters the list. The current owner has a check. Arrows, Enter and Escape work, and a click outside closes it.
+- `DashModal` (`open`, `onClose`, `title`, `footer`, `size` `md` or `full`, `tone` `light` or `dark`): the dashboard's dialog. Use it for Extend Deadline, New Contact, and the full-screen Setup Form Review (`size="full" tone="dark"`). × and Escape close it, and focus goes to the dialog and comes back. Lay the review out with `ReviewGrid`, `ReviewCard` (`title`, `count`, `span` 1–3), `ReviewFields` (`fields: { label, value }[]`, empty values read "Not filled in") and `ReviewEmpty`. Use `.rnc-d15-tbutton` for its footer text buttons.
+- `EditCard` (`onCancel`, `onSave`, `canSave`, `className` `is-boxed` for a contact, `is-pinned` to pin Cancel and Save to the foot of the panel): the inline edit.
+- Toasts: render react-hot-toast's `<Toaster toastOptions={dashToastOptions} />` once, then `toast('Setup form link copied')`.
+
+#### Ticket Generator (live v1.18.0)
+
+The package draws the frame. The ticket itself stays the app's: the PDF it draws goes in `TicketPage`, and the server's thermal image goes in `ThermalReceipt src`.
+
+- **Start:** `TicketStart` (`clients: { id, name, province, forms }[]`, `onPickClient(client)`, `onPickProvince(code)`). Clients are searchable, and each shows its province and setup forms. The five provinces start a blank ticket.
+- **Editor:** `TicketWorkspace` (`preview`, `previewOpen`, `onPreviewOpenChange`) holds a `TicketEditor` (`head`, `actions`) beside the preview. The tab between them hides the preview. Under 992px the preview hides.
+  - `TicketHead` (`province`, `version`, `title`, `onBack`, `actions`).
+  - `TicketCard` (`step`, `title`, `titleExtra`, `description`, `aside`): one numbered section.
+  - `TicketGrid` and `TicketField` (`label`, `htmlFor`, `labelAside`, `hint`, `error`, `wide`).
+  - `TicketInput` (`invalid`, `prefix="$"`), `ColorField`, `SizeSelect` (`inherit={12}` adds "Same as main (12 pt)"), `LogoDrop`, `TicketHelp`.
+  - Lists: `TicketRows` and `TicketRow` (`columns`, `onRemove`), with `TicketListFooter` (`addLabel`, `onAdd`, `error`). `TicketSubfield` adds the dashed divider.
+  - `RichTextFrame` (`onCommand`, `active`, `disabled`) wraps the app's tiptap `EditorContent`.
+  - `TicketEditorActions` (`status`) and `TicketMainButton` make the footer.
+  - The draw dates are this package's `DatePicker small`. Inside a `TicketField` they get the editor's 40px look.
+- **Preview:** `TicketPreview` (`status` ready, busy or error; `mode` paper or thermal; `onModeChange`; `actions`; `note`; `overlay`). Inside it go `TicketPreviewButton` (`primary`, `href`), `TicketPage`, `ThermalReceipt` and `SampleSale` (thermal only, as `overlay`).
+- **Saved ticket:** `TicketViewer` (`head`, `versions`). It takes `TicketHeadButton` (Edit, Clone) and `VersionHistory` (`versions: { id, title, date, by, latest }[]`, `value`, `onChange`). Live shows it over the whole window, sidebar included.
 
 ### Table: `@rafflenexuscanada/design-system/tables`
 

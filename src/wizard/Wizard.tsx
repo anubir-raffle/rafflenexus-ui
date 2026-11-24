@@ -378,7 +378,7 @@ function WizardRoot<V extends Values = Values>({
               // The toggle sits outside the animated head, so it stays put between steps. Hidden, the form takes the full
               // width (Miguel, 2026-10-16: "allow user to hide live preview to expand content").
               const toggle = previewToggle ? (
-                <Button className="rnc-wizard-preview-toggle" variant="ghost" size="sm" startIcon={hidden ? 'eye' : 'eye-slash'}
+                <Button look="rnc" className="rnc-wizard-preview-toggle" variant="ghost" size="sm" startIcon={hidden ? 'eye' : 'eye-slash'}
                   aria-expanded={!hidden} aria-controls={sideId} onClick={togglePreview}>
                   {hidden ? showPreviewLabel : hidePreviewLabel}
                 </Button>
@@ -402,15 +402,15 @@ function WizardRoot<V extends Values = Values>({
                 : lastSaved ? <span className="rnc-wizard-save-msg" key={`saved-${String(lastSaved)}`}>{v2 ? <Icon name="check-circle" size={18} /> : null}{lastSavedLabel} {lastSaved}</span> : null}
             </span>
             <div className="rnc-wizard-actions">
-              {current > 0 ? <Button className="rnc-wizard-prev" variant="secondary" onClick={() => goTo(current - 1)}>{backLabel}</Button> : null}
+              {current > 0 ? <Button look="rnc" className="rnc-wizard-prev" variant="secondary" onClick={() => goTo(current - 1)}>{backLabel}</Button> : null}
               {!isLast && !beforeReview ? (
-                <Button className="rnc-wizard-next" onClick={() => goTo(Math.min(current + 1, visible.length - 1))}>{nextLabel}</Button>
+                <Button look="rnc" className="rnc-wizard-next" onClick={() => goTo(Math.min(current + 1, visible.length - 1))}>{nextLabel}</Button>
               ) : beforeReview ? (
-                <Button className="rnc-wizard-review" startIcon={v15 ? 'magnifying-glass' : 'eye'} disabled={submitOff && !reviewUnlocked} onClick={() => goTo(current + 1)}>{reviewLabel}</Button>
+                <Button look="rnc" className="rnc-wizard-review" startIcon={v15 ? 'magnifying-glass' : 'eye'} disabled={submitOff && !reviewUnlocked} onClick={() => goTo(current + 1)}>{reviewLabel}</Button>
               ) : isQaPage && Number(briefStatus) === 2 ? (
-                <Button className="rnc-wizard-complete" startIcon="check-circle" disabled={submitOff} loading={submitting} onClick={() => submit()}>{completeLabel}</Button>
+                <Button look="rnc" className="rnc-wizard-complete" startIcon="check-circle" disabled={submitOff} loading={submitting} onClick={() => submit()}>{completeLabel}</Button>
               ) : !isQaPage && !disabledAll ? (
-                <Button className="rnc-wizard-submit" startIcon={v15 ? 'check' : undefined} disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
+                <Button look="rnc" className="rnc-wizard-submit" startIcon={v15 ? 'check' : undefined} disabled={submitOff} loading={submitting} onClick={() => submit()}>{submitLabel}</Button>
               ) : null}
             </div>
           </div>

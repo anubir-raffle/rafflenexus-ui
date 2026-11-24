@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Field, Form } from 'react-final-form';
 import toast from 'react-hot-toast';
 import {
-  BriefToolTip, DatePicker, DebouncingValidatingField, DropdownInput, FinalFormError, InputMasked, MaskedInput, RncInputsTheme, TextArea, TextInput,
+  BriefToolTip, DatePicker, DebouncingValidatingField, DropdownInput, FinalFormError, InputMasked, MaskedInput, RncInputsTheme, TextArea, TextInput, useInputsLook,
 } from '../src/inputs';
 
 vi.mock('react-hot-toast', () => { const toast = { success: vi.fn(), error: vi.fn() }; return { default: toast, toast }; });
@@ -394,5 +394,57 @@ describe('RncInputsTheme look="1.5"', () => {
     expect(plain.container.querySelector('.rnc-brief-tip')).not.toHaveClass('is-15');
     expect(plain.container.querySelector('.rnc-field-label')).toHaveTextContent('Support Email');
     expect(plain.container.querySelector('.MuiInputLabel-root')).toBeNull();
+  });
+});
+
+describe('RncInputsTheme look="dashboard"', () => {
+  const Dash = ({ children }: { children: React.ReactNode }) => <RncInputsTheme look="dashboard">{children}</RncInputsTheme>;
+
+  it('puts the label above the field, as the live Create Setup Form does', () => {
+    const { container } = render(<Dash><TextInput label="Client *" value="" onChange={() => {}} /></Dash>);
+    expect(container.querySelector('.rnc-field-label')).toHaveTextContent('Client *');
+    expect(container.querySelector('.MuiInputLabel-root')).toBeNull();
+    expect(container.querySelector('.rnc-mui-field')).toHaveClass('is-dash');
+    expect(screen.getByLabelText('Client *')).toBeInTheDocument();
+  });
+
+  it('shows helper text under the field, and "Required" in MUI red once touched', () => {
+    render(
+      <Dash>
+        <TextInput label="Timezone *" value="" helperText="British Columbia covers two timezones." onChange={() => {}} />
+        <TextInput label="Deadline Date *" value="" error helperText="Required" onChange={() => {}} />
+      </Dash>,
+    );
+    expect(screen.getByText('British Columbia covers two timezones.')).toHaveClass('MuiFormHelperText-root');
+    const req = screen.getByText('Required');
+    expect(req).toHaveClass('Mui-error');
+    expect(getComputedStyle(req).color).toBe('rgb(211, 47, 47)');
+  });
+
+  it('draws the 2px #ccc outline with 8px corners', () => {
+    const { container } = render(<Dash><TextInput label="Client *" value="" onChange={() => {}} /></Dash>);
+    const root = container.querySelector('.MuiOutlinedInput-root')!;
+    expect(getComputedStyle(root).borderRadius).toBe('8px');
+    expect(getComputedStyle(root).borderTopWidth).toBe('2px');
+  });
+
+  it("the date picker opens from MUI's own calendar icon, as live", () => {
+    const { container } = render(<Dash><TestForm initialValues={{ d: '' }}><Field name="d">{({ input, meta }) => <DatePicker dateOnly label="Deadline Date *" input={input} meta={meta} />}</Field></TestForm></Dash>);
+    expect(container.querySelector('[data-testid="CalendarIcon"]')).not.toBeNull();
+    expect(container.querySelector('.MuiInputAdornment-root .rnc-icon')).toBeNull();
+  });
+
+  it('a date-only field keeps its label and shows "Required" under it, as live', () => {
+    const { container } = render(<Dash><DatePicker dateOnly label="Deadline Date *" input={{ name: 'd', value: '', onChange: () => {}, onBlur: () => {}, onFocus: () => {} } as never} meta={{ error: 'Required', touched: true }} /></Dash>);
+    expect(container.querySelector('.rnc-field-label')).toHaveTextContent('Deadline Date *');
+    expect(screen.getByText('Required')).toHaveClass('MuiFormHelperText-root');
+  });
+
+  it('reports the look, and a look="1.5" wrapper inside it wins', () => {
+    let seen = '';
+    const Probe = () => { seen = useInputsLook(); return null; };
+    const { container } = render(<Dash><Probe /><RncInputsTheme look="1.5"><TextInput label="Province" value="" onChange={() => {}} /></RncInputsTheme></Dash>);
+    expect(seen).toBe('dashboard');
+    expect(container.querySelector('.rnc-mui-field')).toHaveClass('is-15');
   });
 });

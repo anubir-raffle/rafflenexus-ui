@@ -5,6 +5,7 @@ import {
 import { Icon } from './Icon';
 import { ICONS, type IconName } from '../generated/icons';
 import { cx } from '../utils';
+import { lookClass, useRncLook, type RncLookName } from '../look';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link' | 'danger' | 'danger-ghost' | 'stage' | 'stage-ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -36,6 +37,8 @@ interface ButtonOwnProps {
   /** For `as` components that take `to` (React Router). Defaults to `href`. */
   to?: unknown;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
+  /** `1.5`: the live builder dashboard's buttons (blue primary, light outline secondary). Default: the nearest RncLook, else `rnc`. */
+  look?: RncLookName;
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;
@@ -62,10 +65,11 @@ const Spinner = () => <span className="rnc-btn-ico" aria-hidden="true"><span cla
 export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
   {
     variant = 'primary', size = 'md', type = 'button', loading, loadingText, startIcon, endIcon, iconOnly, fullWidth, disabled,
-    href, target, rel, as, to, onClick, className, children, ...rest
+    href, target, rel, as, to, onClick, className, children, look, ...rest
   },
   ref,
 ) {
+  const lk = useRncLook(look);
   const busy = !!loading;
   const blocked = busy || !!disabled;
   const icon = startIcon ?? (iconOnly ? children : undefined);
@@ -87,7 +91,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
     </span>
   );
 
-  const cls = cx('rnc-btn', `rnc-btn-${variant}`, size !== 'md' && `rnc-btn-${size}`, iconOnly && 'rnc-btn-icon', fullWidth && 'rnc-btn-full', className);
+  const cls = cx('rnc-btn', `rnc-btn-${variant}`, size !== 'md' && `rnc-btn-${size}`, iconOnly && 'rnc-btn-icon', fullWidth && 'rnc-btn-full', lookClass(lk), className);
   const handleClick = (e: MouseEvent<HTMLElement>) => {
     if (blocked) { e.preventDefault(); return; }
     onClick?.(e);

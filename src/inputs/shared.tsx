@@ -100,7 +100,8 @@ export function FieldFrame({ id, label, hideLabel, tooltip, review, copyable, on
   const hasLabel = label != null && label !== '' && label !== false;
   // Builder 1.5: the label floats on the outline (each input passes it to MUI), the info icon sits inside the field at the
   // end, and a locked field copies on click with no Copy button, as the live builder does.
-  if (useInputsLook() === '1.5') {
+  const look = useInputsLook();
+  if (look === '1.5') {
     return (
       <RncInputsTheme>
         <div className={cx('rnc-field', 'rnc-mui-field', 'is-15', review ? 'is-review' : null, tooltip ? 'has-tip' : null, className)}>
@@ -112,9 +113,10 @@ export function FieldFrame({ id, label, hideLabel, tooltip, review, copyable, on
       </RncInputsTheme>
     );
   }
+  const dash = look === 'dashboard';
   return (
     <RncInputsTheme>
-      <div className={cx('rnc-field', 'rnc-mui-field', review ? 'is-review' : null, className)}>
+      <div className={cx('rnc-field', 'rnc-mui-field', dash && 'is-dash', review ? 'is-review' : null, className)}>
         {(hasLabel && !hideLabel) || tooltip ? (
           <div className="rnc-field-labelrow">
             {hasLabel && !hideLabel ? <label className="rnc-field-label" htmlFor={id}>{label}</label> : null}

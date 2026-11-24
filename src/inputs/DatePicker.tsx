@@ -6,6 +6,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import moment, { type Moment } from 'moment';
 import { Icon } from '../components/Icon';
 import { copyToClipboard, FieldFrame, useFieldId, useFloatingLabel, type FinalFormInput, type FinalFormMeta } from './shared';
+import { useInputsLook } from './theme';
 
 /**
  * The format date-time values are stored and submitted in (SQL datetime). Date-only values are stored as
@@ -80,11 +81,14 @@ export function DatePicker({
   const hasError = Boolean(meta && meta.error);
   const helper = !hideHelperText && meta && meta.error ? meta.error : (helperText || false);
   // Date-only fields show the error in place of the label, as the source app does.
-  const shownLabel = dateOnly && meta && meta.error ? meta.error : label;
+  // The dashboard look keeps the label and shows the error under the field, as the live dashboard does.
+  const dash = useInputsLook() === 'dashboard';
+  const shownLabel = dateOnly && meta && meta.error && !dash ? meta.error : label;
   const textFieldSx = { ...(small ? smallSx : {}), ...(disabled ? { pointerEvents: 'none' } : {}) };
   const ariaLabel = small && typeof label === 'string' ? { 'aria-label': label } : {};
   const value = input?.value ? moment(input.value) : null;
-  const slots = { openPickerIcon: CalendarIcon, ...props.slots };
+  // The dashboard look keeps MUI's own filled calendar icon, as live.
+  const slots = dash ? { ...props.slots } : { openPickerIcon: CalendarIcon, ...props.slots };
 
   return (
     <FieldFrame id={id} label={shownLabel} hideLabel={small} tooltip={tooltip} review={disabled} copyable={disabled && !!copyValue} onCopyClick={handleCopyOnClick}

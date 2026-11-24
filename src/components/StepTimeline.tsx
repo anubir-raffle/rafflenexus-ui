@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../utils';
+import { lookClass, useRncLook, type RncLookName } from '../look';
 
 /** done: reached. late: reached late (or overdue). next: the step it's waiting on. pending: not reached. */
 export type StepState = 'done' | 'late' | 'next' | 'pending';
@@ -25,6 +26,12 @@ export interface StepTimelineProps extends Omit<HTMLAttributes<HTMLOListElement>
   nextText?: string;
   /** Read out after a late step's date. Default "late". */
   lateText?: string;
+  /** `1.5`: the live builder dashboard's timeline (dots and lines, labels under them). Default: the nearest RncLook, else `rnc`. */
+  look?: RncLookName;
+  /** 1.5 look: the red dashed deadline marker sits on the line after this step (0 = between the first and second). */
+  deadlineAfter?: number;
+  /** Read out for the deadline marker. Default "Deadline". */
+  deadlineText?: string;
 }
 
 const DEFAULT_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -45,24 +52,33 @@ const reached = (s: StepState | undefined) => s === 'done' || s === 'late';
  * Green joins the steps reached; a blue ring marks the one it's waiting on; a red diamond marks a late step.
  */
 export function StepTimeline({
-  steps, showLabels = true, formatDate = defaultFormat, emptyText = 'Not set', nextText = 'Up next', lateText = 'late',
-  className, style, ...rest
+  steps, showLabels = true, formatDate = defaultFormat, emptyText = 'Not set', nextText: nextProp, lateText = 'late',
+  look, deadlineAfter, deadlineText = 'Deadline', className, style, ...rest
 }: StepTimelineProps) {
+  const lk = useRncLook(look);
+  const v15 = lk === '1.5';
+  // The live dashboard has no "Up next": a step not reached says "Not set".
+  const nextText = nextProp ?? (v15 ? emptyText : 'Up next');
   const states = stepStates(steps);
   const text = (d: TimelineStep['date']): ReactNode => {
     if (d instanceof Date) return Number.isNaN(d.getTime()) ? '' : formatDate(d);
     return d as ReactNode;
   };
   return (
-    <ol {...rest} className={cx('rnc-steps', className)} style={{ ...style, '--steps-n': steps.length } as CSSProperties}>
+    <ol {...rest} className={cx('rnc-steps', lookClass(lk), className)} style={{ ...style, '--steps-n': steps.length } as CSSProperties}>
       {steps.map((step, i) => {
         const state = states[i];
         const done = reached(state) && !isEmpty(step.date);
         return (
           <li key={i} className={cx('rnc-step', `is-${state}`)}>
             <span className="rnc-step-track" aria-hidden="true">
-              <span className="rnc-step-node" />
-              {i < steps.length - 1 ? <span className={cx('rnc-step-line', reached(states[i + 1]) && 'is-reached')} /> : null}
+              {/* 1.5: an arrow in the first done dot, a check in later ones, as live. */}
+              <span className="rnc-step-node" data-glyph={v15 && state === 'done' ? (i === 0 ? 'arrow' : 'check') : undefined} />
+              {i < steps.length - 1 ? (
+                <span className={cx('rnc-step-line', reached(states[i + 1]) && 'is-reached')}>
+                  {v15 && deadlineAfter === i ? <span className="rnc-step-deadline" title={deadlineText} /> : null}
+                </span>
+              ) : null}
             </span>
             {showLabels ? <span className="rnc-step-label">{step.label}</span> : <span className="rnc-sr-only">{step.label}: </span>}
             {done ? (

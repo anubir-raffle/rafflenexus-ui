@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.5.3 (2026-11-19)
+
+**Dashboard 1.5 lists:** All Setup Forms, Clients and Ticket Generator with Create Ticket, matched to the live dashboard (README, "Dashboard 1.5 lists").
+
+- `look="1.5"` on `ReactTableComponent`, `StatusPill` and `StepTimeline` (new `deadlineAfter`, `deadlineText`). In 1.5 a step not reached says "Not set".
+- `/dashboard`: `RowMenu`, `ToolbarMenu`, `ProvinceToggle`, `FilterPopover` (`anchorRef`), `FilterRow`, `FilterSwitch`, `FilterDates`, `TicketInfo`, `DateTimeCell`, `MutedId`, `ProvinceTiles`. Menus flip to stay inside the window and any scrolling box. `Tag tone="grey"` is now the Clients chip; province tags take the row's weight and line height.
+- `/dashboard`: the raffle and client panels (`Flyout`, `FactList`, `ProgressRow`, `FlyoutSection`, `Notice`, `PersonRow`, `StateBadge`, `FlyoutTabs`, `FlyoutActions`, `FlyoutButton`) and the What's New page (`Changelog`).
+- `/dashboard`: what the panels do, as live. `OwnerPicker` (the searchable owner list), `DashModal` (Extend Deadline, New Contact, and the full-screen Setup Form Review with `ReviewGrid`, `ReviewCard`, `ReviewFields` and `ReviewEmpty`), `EditCard` (inline edits with Cancel and Save) and `dashToastOptions` (the dark toast). `FlyoutButton` gains `variant="text"` and `dense`.
+- `/dashboard`: the Ticket Generator as live v1.18.0. It has the start page (`TicketStart`), the editor frame and fields, the preview pane (Paper and Thermal, sample sale), and the saved ticket with its version history. `TicketInfo` gains `onOpen`. The ticket PDF and the thermal image stay the app's.
+- `/dashboard`: Clients as live v1.18.0. `ProvinceToggle` gains `variant="soft"` and `toggles` (the Archived chip). `Tag` gains `short`, the code shown on phones. New `CellButton` (Unarchive).
+- `UserMenu` shares its menu behaviour with the new menus (no visible change).
+- The demo's `dashboard.html` has every sidebar page except Reveal, with working filters on Live Board, All Setup Forms and Clients. Raffles and clients open their panels; What's New opens the changelog. The collapsed sidebar shows the mark (`logoCollapsed`) with a thin expand bar.
+- First release with `RncLook` and the dashboard parts (1.5.2 was never published).
+
+## 1.5.2 (2026-11-19)
+
+**Dashboard 1.5:** the live builder dashboard's frame, fields and Live Board, drawn by the package (README, "Dashboard 1.5"). It matches the dashboard as read on 2026-11-19, so the swap changes nothing people can see. Brand improvements ship after it.
+
+- `RncLook` (`useRncLook`, `lookClass`, `RncLookName`): one switch for the 1.5 look. `look="1.5"` on `Sidebar`, `Button`, `Avatar` (with `color`), `FilterChip`, `FilterChipGroup`. Without it nothing changes.
+- New entry point `@rafflenexuscanada/design-system/dashboard`: `DashboardTopBar`, `UserMenu`, `SidebarWhatsNew`, `DashboardToolbar`, `ToolbarButton`, `FormCard`, `Callout`, `Tag`, `BoardColumns`, `BoardColumn`, `BoardCard`, `progressColour`. No peer dependencies.
+- `/inputs`: `RncInputsTheme look="dashboard"` (`rncInputsThemeDashboard`): the label above, a 2px #ccc outline with 8px corners, MUI's calendar icon, the error under a date-only field instead of in its label.
+- The demo has the dashboard on its own page: `dashboard.html` (Live Board, Create Setup Form, Rules of Play).
+
 ## 1.5.1 (2026-11-18)
 
 **Builder 1.5:** the live Raffle Builder, drawn by the package, so small improvements can ship as releases (README, "Builder 1.5"). Release 1 matches the live builder as read on 2026-11-17/18. The package version follows the Builder from here (Miguel): 1.5.x for Builder 1.5.

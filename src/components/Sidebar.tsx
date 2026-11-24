@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { ICONS, type IconName } from '../generated/icons';
 import { cx } from '../utils';
+import { lookClass, useRncLook, type RncLookName } from '../look';
 
 export interface SidebarItem {
   label: string;
@@ -73,6 +74,8 @@ export interface SidebarProps {
   collapseLabel?: string;
   expandLabel?: string;
   closeLabel?: string;
+  /** `1.5`: the live builder dashboard's navy sidebar. Default: the nearest RncLook, else `rnc`. */
+  look?: RncLookName;
   className?: string;
 }
 
@@ -106,11 +109,12 @@ function useNarrow(enabled: boolean, breakpoint: number): boolean {
 export function Sidebar({
   logo, logoHref = '/', logoCollapsed, items, sections, collapsed: collapsedProp, onCollapsedChange, showCollapseToggle,
   primaryAction, footer, label = 'Main', linkComponent, mobileOpen, onMobileOpenChange, mobileBreakpoint = 980,
-  collapseLabel = 'Collapse menu', expandLabel = 'Expand menu', closeLabel = 'Close menu', className,
+  collapseLabel = 'Collapse menu', expandLabel = 'Expand menu', closeLabel = 'Close menu', look, className,
 }: SidebarProps) {
   const mobileMode = mobileOpen !== undefined || onMobileOpenChange !== undefined;
   const narrow = useNarrow(mobileMode, mobileBreakpoint);
   const drawer = mobileMode && narrow;
+  const lk = useRncLook(look);
   const collapsed = !!collapsedProp && !drawer; // collapsing doesn't apply on phones
   const groups: SidebarSection[] = sections ?? [{ items: items ?? [] }];
   const LinkEl: ElementType = linkComponent ?? 'a';
@@ -176,15 +180,15 @@ export function Sidebar({
     return (
       <div className="rnc-sidebar-action">
         {collapsed
-          ? <Button iconOnly startIcon={icon} aria-label={primaryAction.label} onClick={onClick} {...link} {...tipProps(primaryAction.label)} />
-          : <Button fullWidth startIcon={icon} onClick={onClick} {...link}>{primaryAction.label}</Button>}
+          ? <Button look={lk} iconOnly startIcon={icon} aria-label={primaryAction.label} onClick={onClick} {...link} {...tipProps(primaryAction.label)} />
+          : <Button look={lk} fullWidth startIcon={icon} onClick={onClick} {...link}>{primaryAction.label}</Button>}
       </div>
     );
   })() : null;
   const foot = typeof footer === 'function' ? footer({ collapsed }) : collapsed ? null : footer;
 
   const nav = (
-    <nav className={cx('rnc-sidebar', collapsed && 'is-collapsed', className)} aria-label={label}>
+    <nav className={cx('rnc-sidebar', collapsed && 'is-collapsed', lookClass(lk), className)} aria-label={label}>
       {toggleShown || drawer ? (
         <div className="rnc-sidebar-head">
           <LinkEl className="rnc-sidebar-logo" {...linkProps(logoHref)}>{collapsed && logoCollapsed ? logoCollapsed : logo}</LinkEl>
@@ -236,7 +240,7 @@ export function Sidebar({
       {action}
       {foot != null && foot !== false ? <div className="rnc-sidebar-footer">{foot}</div> : null}
       {tip && typeof document !== 'undefined'
-        ? createPortal(<div className="rnc-sidebar-tip" aria-hidden="true" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>, document.body)
+        ? createPortal(<div className={cx('rnc-sidebar-tip', lookClass(lk))} aria-hidden="true" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>, document.body)
         : null}
     </nav>
   );
@@ -245,8 +249,8 @@ export function Sidebar({
   if (!mobileOpen || typeof document === 'undefined') return null;
   return createPortal(
     <>
-      <div className="rnc-sidebar-scrim" aria-hidden="true" onClick={close} />
-      <div ref={panel} className="rnc-sidebar-drawer" role="dialog" aria-modal="true" aria-label={label} onKeyDown={onDrawerKey}>{nav}</div>
+      <div className={cx('rnc-sidebar-scrim', lookClass(lk))} aria-hidden="true" onClick={close} />
+      <div ref={panel} className={cx('rnc-sidebar-drawer', lookClass(lk))} role="dialog" aria-modal="true" aria-label={label} onKeyDown={onDrawerKey}>{nav}</div>
     </>,
     document.body,
   );

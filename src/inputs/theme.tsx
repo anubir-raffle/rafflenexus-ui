@@ -157,8 +157,43 @@ export const rncInputsTheme15 = createTheme({
   },
 });
 
-/** Which inputs look to use: `rnc` (the design system's, default) or `1.5` (Builder 1.5, the live builder's). */
-export type InputsLook = 'rnc' | '1.5';
+/**
+ * Dashboard 1.5 (2026-11-19): the live builder dashboard's form fields (Create Setup Form). The label sits above the
+ * field (as in the design system's look), a 47px field with a 2px #ccc outline and 8px corners, Roboto text, a grey hint
+ * under it, MUI's red "Required". Its own colours on purpose: it has to look like the app it replaces.
+ */
+const D15_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif';
+export const rncInputsThemeDashboard = createTheme({
+  palette: { primary: { main: '#0d6efd' }, error: { main: '#d32f2f' }, text: { primary: 'rgba(0, 0, 0, 0.87)' } },
+  typography: { fontFamily: 'Roboto, Helvetica, Arial, sans-serif' },
+  components: {
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          border: '2px solid #cccccc', borderRadius: 8, background: '#ffffff', transition: 'border-color .15s ease, box-shadow .15s ease',
+          '& .MuiOutlinedInput-notchedOutline': { display: 'none' },
+          '&.Mui-focused': { boxShadow: '0 0 0 .8px rgba(13, 110, 253, 0.25)' },
+          '&.Mui-error': { borderColor: '#dc3545' },
+          '&.Mui-disabled': { background: '#e9ecef' },
+        },
+        input: { padding: '10px 12px', color: 'rgb(85, 85, 85)' },
+      },
+    },
+    MuiAutocomplete: { styleOverrides: { inputRoot: { padding: '0 14px 0 0' }, input: { padding: '10px 62px 10px 10px !important' } } },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          margin: '8px 0 5px', font: `500 12px/12px ${D15_FONT}`, letterSpacing: '.01em', color: 'rgba(33, 37, 41, 0.75)',
+          '&.Mui-error': { margin: '4px 0 3px', font: '400 14px/14px Roboto, Helvetica, Arial, sans-serif', letterSpacing: '.47px', color: '#d32f2f' },
+        },
+      },
+    },
+  },
+});
+
+/** Which inputs look to use: `rnc` (the design system's, default), `1.5` (Builder 1.5, the live builder's form) or
+ * `dashboard` (the live builder dashboard's forms: label above, 2px grey outline). */
+export type InputsLook = 'rnc' | '1.5' | 'dashboard';
 const InputsLookContext = createContext<InputsLook>('rnc');
 /** The inputs look in force here (set by the nearest `RncInputsTheme look`). */
 export const useInputsLook = () => useContext(InputsLookContext);
@@ -173,7 +208,7 @@ export function RncInputsTheme({ look, children }: { look?: InputsLook; children
   const current = look ?? inherited;
   return (
     <InputsLookContext.Provider value={current}>
-      <ThemeProvider theme={current === '1.5' ? rncInputsTheme15 : rncInputsTheme}>{children}</ThemeProvider>
+      <ThemeProvider theme={current === '1.5' ? rncInputsTheme15 : current === 'dashboard' ? rncInputsThemeDashboard : rncInputsTheme}>{children}</ThemeProvider>
     </InputsLookContext.Provider>
   );
 }

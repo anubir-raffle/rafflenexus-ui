@@ -107,6 +107,16 @@ check('tables/ fallback for older tools', ['main', 'module', 'types'].every((k) 
   && require(join(root, 'tables', legacyTables.main)).ReactTableComponent != null
   && pkgJson.files.includes('tables') && pkgJson.typesVersions?.['*']?.tables?.[0] === './dist/tables.d.ts' && pkgJson.exports['./tables']?.require === './dist/tables.cjs');
 
+// The /dashboard entry (Dashboard 1.5): the top bar and the What's New footer, from both builds.
+const DB = require('../dist/dashboard.cjs');
+const dbHtml = render(h('div', null, h(DB.DashboardTopBar, { title: 'Live Board', icon: 'squares-four', onMenuClick: () => {} }), h(DB.SidebarWhatsNew, { version: 'v1.9.4' })));
+check('dashboard: DashboardTopBar and SidebarWhatsNew (CJS)', ['rnc-d15-topbar is-dash15', 'Live Board', 'aria-label="Open menu"', 'rnc-d15-whatsnew', 'v1.9.4'].every((x) => dbHtml.includes(x)));
+const DBesm = await import('../dist/dashboard.js');
+check('dashboard: ESM build', typeof DBesm.DashboardTopBar === 'function' && typeof DBesm.UserMenu === 'function');
+const legacyDash = JSON.parse(readFileSync(join(root, 'dashboard/package.json'), 'utf8'));
+check('dashboard/ fallback for older tools', ['main', 'module', 'types'].every((k) => statSync(join(root, 'dashboard', legacyDash[k])).isFile())
+  && pkgJson.files.includes('dashboard') && pkgJson.typesVersions?.['*']?.dashboard?.[0] === './dist/dashboard.d.ts' && pkgJson.exports['./dashboard']?.require === './dist/dashboard.cjs');
+
 // The /wizard entry (react-final-form): renders a two-step wizard from the CommonJS build, with the header and deadline.
 const WZ = require('../dist/wizard.cjs');
 const wzHtml = render(h(WZ.Wizard, { onSubmit: () => {}, initialValues: { name: 'Sample Lottery' }, notice: () => h(WZ.WizardDeadline, { date: 'October 20, 2026' }), header: (v) => h(WZ.WizardHeader, { title: v.name, subtitle: 'Sample Foundation' }) },

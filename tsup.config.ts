@@ -1,8 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  // Five entry points: the main one stays free of MUI and SweetAlert2; /inputs, /alerts and /wizard need their peer dependencies; /tables needs none.
-  entry: { index: 'src/index.ts', inputs: 'src/inputs/index.ts', alerts: 'src/alerts/index.ts', tables: 'src/tables/index.ts', wizard: 'src/wizard/index.ts' },
+  // Six entry points: the main one stays free of MUI and SweetAlert2; /inputs, /alerts and /wizard need their peer dependencies; /tables and /dashboard need none.
+  entry: { index: 'src/index.ts', inputs: 'src/inputs/index.ts', alerts: 'src/alerts/index.ts', tables: 'src/tables/index.ts', wizard: 'src/wizard/index.ts', dashboard: 'src/dashboard/index.ts' },
   format: ['esm', 'cjs'],
   dts: true,
   sourcemap: true,

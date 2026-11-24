@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-table';
 import { Button } from '../components/Button';
 import { cx } from '../utils';
+import { lookClass, useRncLook, type RncLookName } from '../look';
 import { useDragScroll } from '../dragScroll';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -93,6 +94,8 @@ export interface ReactTableComponentProps<T = AnyRow> {
   resizable?: boolean;
   /** The table's accessible name, e.g. "App builds". */
   'aria-label'?: string;
+  /** `1.5`: the live builder dashboard's table. Default: the nearest RncLook, else `rnc`. */
+  look?: RncLookName;
   [key: string]: unknown;
 }
 
@@ -130,8 +133,9 @@ const textOf = (h: unknown, id: string) => (typeof h === 'string' && h ? h : id)
 function ReactTableInner<T = AnyRow>({
   columns, data, filterable = false, loading, noDataText = 'No records available', onScrollNearEnd, hasMoreData = false,
   className, style, getTrProps, defaultPageSize, pageSize, showPagination = false, defaultSorted, sortable = true, isLoadingMore,
-  'aria-label': ariaLabel,
+  'aria-label': ariaLabel, look,
 }: ReactTableComponentProps<T>) {
+  const lk = useRncLook(look);
   const visible = useMemo(() => columns.filter((c) => c.show !== false), [columns]);
   const ids = useMemo(() => visible.map((c, i) => c.id ?? (typeof c.accessor === 'string' ? c.accessor : undefined) ?? `col_${i}`), [visible]);
   const sortDesc = useRef(false);
@@ -220,7 +224,7 @@ function ReactTableInner<T = AnyRow>({
   const pages = Math.max(1, table.getPageCount());
 
   return (
-    <div className={cx('rnc-rt', edges.back && 'can-back', edges.more && 'can-more', className)} style={style}>
+    <div className={cx('rnc-rt', edges.back && 'can-back', edges.more && 'can-more', lookClass(lk), className)} style={style}>
       <div className="rnc-rt-scroll" ref={scroller} {...dragProps} role="table" aria-label={ariaLabel} aria-busy={loading || isLoadingMore ? true : undefined} tabIndex={0} onScroll={onScroll}>
         <div className="rnc-rt-thead" role="rowgroup">
           <div className="rnc-rt-tr" role="row">{visible.map(headerCell)}</div>
@@ -271,8 +275,8 @@ function ReactTableInner<T = AnyRow>({
       {showPagination ? (
         <div className="rnc-rt-pager">
           <span>Page {page.pageIndex + 1} of {pages}</span>
-          <Button variant="secondary" size="sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>Previous</Button>
-          <Button variant="secondary" size="sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>Next</Button>
+          <Button look="rnc" variant="secondary" size="sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>Previous</Button>
+          <Button look="rnc" variant="secondary" size="sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>Next</Button>
         </div>
       ) : null}
     </div>

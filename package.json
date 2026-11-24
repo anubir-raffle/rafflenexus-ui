@@ -1,6 +1,6 @@
 {
   "name": "@rafflenexuscanada/design-system",
-  "version": "1.5.1",
+  "version": "1.5.3",
   "description": "Raffle Nexus Canada design system (RNC V2.1): React components, design tokens and fonts, plus MUI form inputs for react-final-form and SweetAlert2 alert dialogs.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Raffle Nexus Canada",
@@ -32,6 +32,9 @@
       ],
       "wizard": [
         "./dist/wizard.d.ts"
+      ],
+      "dashboard": [
+        "./dist/dashboard.d.ts"
       ]
     }
   },
@@ -61,6 +64,11 @@
       "import": "./dist/wizard.js",
       "require": "./dist/wizard.cjs"
     },
+    "./dashboard": {
+      "types": "./dist/dashboard.d.ts",
+      "import": "./dist/dashboard.js",
+      "require": "./dist/dashboard.cjs"
+    },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
@@ -73,6 +81,7 @@
     "alerts",
     "tables",
     "wizard",
+    "dashboard",
     "LICENSE",
     "README.md",
     "CHANGELOG.md"

@@ -4,6 +4,7 @@ import {
 } from 'react';
 import { Icon } from './Icon';
 import { cx } from '../utils';
+import { lookClass, RncLook, useRncLook, type RncLookName } from '../look';
 
 interface ChipGroupContext {
   /** Called just before a chip asks to be removed, so the group can move focus once it's gone. */
@@ -22,15 +23,18 @@ export interface FilterChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
   onRemove?: () => void;
   /** The × button's name. Default "Remove filter: {label}: {value}". Pass it when label or value isn't plain text. */
   removeLabel?: string;
+  /** `1.5`: the live builder dashboard's chip. Default: the nearest RncLook (or FilterChipGroup's look), else `rnc`. */
+  look?: RncLookName;
 }
 
 /** One filter in force, with a × to remove it: `<FilterChip label="Status" value="In progress" onRemove={…} />`. */
-export function FilterChip({ label, value, onRemove, removeLabel, className, ...rest }: FilterChipProps) {
+export function FilterChip({ label, value, onRemove, removeLabel, look, className, ...rest }: FilterChipProps) {
+  const lk = useRncLook(look);
   const group = useContext(GroupContext);
   const hasValue = value !== undefined && value !== null && value !== '';
   const name = [asText(label), hasValue ? asText(value) : ''].filter(Boolean).join(': ');
   return (
-    <span {...rest} className={cx('rnc-chip', !onRemove && 'is-disabled', className)}>
+    <span {...rest} className={cx('rnc-chip', !onRemove && 'is-disabled', lookClass(lk), className)}>
       <span className="rnc-chip-text" title={name || undefined}>
         {label}
         {hasValue ? <>: <span className="rnc-chip-value">{value}</span></> : null}
@@ -60,6 +64,8 @@ export interface FilterChipGroupProps extends Omit<HTMLAttributes<HTMLDivElement
   returnFocusRef?: RefObject<HTMLElement | null>;
   /** Say each removal in a polite live region ("Removed Status: In progress."). Default true. */
   announce?: boolean;
+  /** `1.5`: the live builder dashboard's chips. Default: the nearest RncLook, else `rnc`. Chips inside follow it. */
+  look?: RncLookName;
 }
 
 /**
@@ -67,8 +73,9 @@ export interface FilterChipGroupProps extends Omit<HTMLAttributes<HTMLDivElement
  * when none are left, so keyboard users keep their place.
  */
 export function FilterChipGroup({
-  children, label = 'Active filters', onClearAll, clearAllLabel = 'Clear all', returnFocusRef, announce = true, className, ...rest
+  children, label = 'Active filters', onClearAll, clearAllLabel = 'Clear all', returnFocusRef, announce = true, look, className, ...rest
 }: FilterChipGroupProps) {
+  const lk = useRncLook(look);
   const box = useRef<HTMLDivElement>(null);
   const pending = useRef<{ index: number; message: string } | null>(null);
   const [message, setMessage] = useState('');
@@ -100,8 +107,8 @@ export function FilterChipGroup({
   return (
     <>
       {chips.length ? (
-        <div {...rest} ref={box} role="group" aria-label={label} className={cx('rnc-chips', className)}>
-          <GroupContext.Provider value={ctx}>{chips}</GroupContext.Provider>
+        <div {...rest} ref={box} role="group" aria-label={label} className={cx('rnc-chips', lookClass(lk), className)}>
+          <GroupContext.Provider value={ctx}><RncLook look={lk}>{chips}</RncLook></GroupContext.Provider>
           {onClearAll ? <button type="button" className="rnc-chips-clear" onClick={clearAll}>{clearAllLabel}</button> : null}
         </div>
       ) : null}

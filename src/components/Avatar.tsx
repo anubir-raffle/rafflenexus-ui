@@ -4,6 +4,8 @@ import {
 } from 'react';
 import { Icon } from './Icon';
 import { cx } from '../utils';
+import { lookClass, useRncLook, type RncLookName } from '../look';
+import { readableOn } from './BrandColours';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 
@@ -25,6 +27,10 @@ export interface AvatarProps {
   /** Name block to the right ("row", default) or underneath ("column"). */
   layout?: 'row' | 'column';
   imgProps?: ImgHTMLAttributes<HTMLImageElement>;
+  /** `1.5`: the live builder dashboard's avatars. Default: the nearest RncLook, else `rnc`. */
+  look?: RncLookName;
+  /** 1.5 look only: the person's colour from the app. Initials go black or white, whichever reads better (as live). */
+  color?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -56,7 +62,8 @@ const asText = (v: ReactNode) => (typeof v === 'string' || typeof v === 'number'
  * Shows the photo; if there's none or it fails, `children`; otherwise initials on a colour fixed to the name;
  * otherwise a person icon. With `name`, the name shows as text and the picture is hidden from screen readers.
  */
-export function Avatar({ alt, src, srcSet, size = 'lg', variant = 'circular', children, name, subtitle, layout = 'row', imgProps, className, style }: AvatarProps) {
+export function Avatar({ alt, src, srcSet, size = 'lg', variant = 'circular', children, name, subtitle, layout = 'row', imgProps, look, color, className, style }: AvatarProps) {
+  const lk = useRncLook(look);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src, srcSet]);
 
@@ -86,12 +93,14 @@ export function Avatar({ alt, src, srcSet, size = 'lg', variant = 'circular', ch
   // The picture is named unless the name is already visible beside it (then it'd be read twice).
   const named = !hasImage && !shown && label ? { role: 'img', 'aria-label': label } : {};
   const hidden = shown || (!hasImage && !label) ? { 'aria-hidden': true } : {};
+  // 1.5: the app's own colour for the person; initials black or white by contrast (live picks black on light colours).
+  const own = lk === '1.5' && color && !hasImage ? { backgroundColor: color, color: readableOn(color) === '#ffffff' ? '#ffffff' : '#000000' } : undefined;
   const pic = (
-    <span className={cx('rnc-avatar-pic', variant !== 'circular' && `is-${variant}`, tone)} {...named} {...hidden}>{inner}</span>
+    <span className={cx('rnc-avatar-pic', variant !== 'circular' && `is-${variant}`, tone, lookClass(lk))} style={own} {...named} {...hidden}>{inner}</span>
   );
 
   return (
-    <span className={cx('rnc-avatar', layout === 'column' && 'is-column', className)} style={{ ['--av-size' as string]: `${px(size)}px`, ...style }}>
+    <span className={cx('rnc-avatar', layout === 'column' && 'is-column', lookClass(lk), className)} style={{ ['--av-size' as string]: `${px(size)}px`, ...style }}>
       {pic}
       {shown ? (
         <span className="rnc-avatar-text">

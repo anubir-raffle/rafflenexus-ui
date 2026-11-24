@@ -70,7 +70,7 @@ export function WizardCelebration({
         </svg>
         <h2 className="rnc-celebrate-title" id={`${id}-t`}>{title}</h2>
         <p className="rnc-celebrate-text" id={`${id}-d`}>{text}</p>
-        <Button onClick={onClose}>{actionLabel}</Button>
+        <Button look="rnc" onClick={onClose}>{actionLabel}</Button>
       </div>
     </div>
   );
