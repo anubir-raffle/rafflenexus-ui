@@ -107,7 +107,7 @@ describe('Wizard (/wizard)', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('Submit on the last step calls onSubmit with the values, then resets the form', async () => {
+  it('Submit on the last step calls onSubmit with the values', async () => {
     const onSubmit = vi.fn();
     render(<Brief onSubmit={onSubmit} start={{ draw_at: '2027-02-01', prize: 'Home' }} />);
     await userEvent.click(step(/^Review/));
@@ -354,6 +354,50 @@ describe('WizardCelebration', () => {
     expect(screen.getByRole('dialog', { name: 'Submitted' })).toHaveAccessibleDescription('Thanks.');
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+// 2026-11-25: on the live builder, submitted setup forms lost their field values. Submit reset the form to the values it
+// opened with, and autosave then saved those (empty) values over the brief. These tests keep that from coming back.
+describe('Submit never wipes the form', () => {
+  const fill = async () => {
+    await userEvent.type(screen.getByLabelText('Raffle name'), 'Sample Lottery');
+    await userEvent.click(step(/^Dates/));
+    await userEvent.type(screen.getByLabelText('Draw date'), '2027-02-01');
+    await userEvent.click(step(/^Prizes/));
+    await userEvent.type(screen.getByLabelText('Prize'), 'Home');
+    await userEvent.click(step(/^Review/));
+  };
+  const typed = { name: 'Sample Lottery', draw_at: '2027-02-01', prize: 'Home' };
+
+  it('autosave never sends the starting (empty) values after a submit', async () => {
+    const onSave = vi.fn();
+    const onSubmit = vi.fn();
+    render(<Brief onSave={onSave} onSubmit={onSubmit} start={{ name: '' }} />);
+    await fill();
+    const before = onSave.mock.calls.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining(typed));
+    for (const [{ values }] of onSave.mock.calls.slice(before)) expect(values).toEqual(expect.objectContaining(typed));
+  });
+
+  it('the form still holds what was submitted', async () => {
+    render(<Brief start={{ name: '' }} />);
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await userEvent.click(step(/^Website/));
+    expect(screen.getByLabelText('Raffle name')).toHaveValue('Sample Lottery');
+  });
+
+  it('keeps the values when onSubmit returns submission errors', async () => {
+    const onSave = vi.fn();
+    render(<Brief onSave={onSave} onSubmit={() => ({ name: 'Taken' })} start={{ name: '' }} />);
+    await fill();
+    const before = onSave.mock.calls.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    for (const [{ values }] of onSave.mock.calls.slice(before)) expect(values).toEqual(expect.objectContaining(typed));
+    await userEvent.click(step(/^Website/));
+    expect(screen.getByLabelText('Raffle name')).toHaveValue('Sample Lottery');
   });
 });
 

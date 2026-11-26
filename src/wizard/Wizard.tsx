@@ -44,7 +44,10 @@ export function WizardPage<V extends Values = Values>(props: WizardPageProps<V> 
 }
 
 export interface WizardProps<V extends Values = Values> {
-  /** Called on the last visible step (Submit or Complete form). The form is reset afterwards. */
+  /**
+   * Called on the last visible step (Submit or Complete form). Afterwards the form keeps the submitted values, now pristine. It is
+   * never reset to `initialValues`, so autosave can't save old values over the submission. Return submission errors to keep it as it is.
+   */
   onSubmit: (values: V) => unknown | Promise<unknown>;
   /** The starting values; they persist across steps. */
   initialValues?: Partial<V>;
@@ -307,8 +310,11 @@ function WizardRoot<V extends Values = Values>({
     const visible = visibleOf(values);
     if (page >= visible.length - 1) {
       const data = await onSubmit(values);
-      form.reset();
       const failed = !!data && typeof data === 'object' && Object.keys(data as object).length > 0;
+      // Never form.reset() here: it puts back the values the form opened with, and autosave (onSave) then saves those over
+      // what was just submitted (live builder, 2026-11-25: submitted forms lost their values). A successful submit makes the
+      // submitted values the new starting point (pristine, nothing lost); a failed one leaves the form as it is.
+      if (!failed) form.initialize(values);
       if (celebrate && !failed) setCelebrating(true);
       return data as any;
     }
