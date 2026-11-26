@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.4 (2026-11-26)
+
+**Fix: Submit no longer wipes the setup form.** After `onSubmit`, the `Wizard` reset the form to the values it opened with. Autosave (`onSave`) then saved those values over the submission, so submitted forms lost their field values. It also reset when `onSubmit` returned submission errors.
+
+- A successful submit now keeps the submitted values (the form is marked unchanged). A failed submit leaves the form as it is.
+- Regression tests: "Submit never wipes the form".
+- Nothing to change in app code. If your app patched around this, the patch can stay or go.
+
 ## 1.5.3 (2026-11-19)
 
 **Dashboard 1.5 lists:** All Setup Forms, Clients and Ticket Generator with Create Ticket, matched to the live dashboard (README, "Dashboard 1.5 lists").
