@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.5 (2026-11-26)
+
+**Autosave only saves what a person changed.** This follows the 1.5.4 fix and closes the other ways the `Wizard` could save values nobody typed.
+
+- `onSave` no longer fires when the form opens, after a submit, or when moving between steps without a change. It fires when a person changes a value or the focus, as before.
+- A brief that arrives after the form opened (the app was still loading it) now fills the form. Before, the Wizard ignored it: the fields showed empty, and the first keystroke autosaved a brief with every other field missing. Fields a person already changed keep what they typed. Passing the same values again as a new object changes nothing.
+- The guard holds on react-final-form 7 and 6, which call `onChange` at different moments.
+- `npm test` now also runs the form and wizard tests on react-final-form 6, final-form 4 and final-form-arrays 3 (`npm run test:compat`), so every release checks the oldest versions the package supports.
+- Nothing to change in app code.
+
 ## 1.5.4 (2026-11-26)
 
 **Fix: Submit no longer wipes the setup form.** After `onSubmit`, the `Wizard` reset the form to the values it opened with. Autosave (`onSave`) then saved those values over the submission, so submitted forms lost their field values. It also reset when `onSubmit` returned submission errors.

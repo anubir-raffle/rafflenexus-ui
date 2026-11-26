@@ -49,9 +49,15 @@ export interface WizardProps<V extends Values = Values> {
    * never reset to `initialValues`, so autosave can't save old values over the submission. Return submission errors to keep it as it is.
    */
   onSubmit: (values: V) => unknown | Promise<unknown>;
-  /** The starting values; they persist across steps. */
+  /**
+   * The starting values; they persist across steps. Values that arrive after the form opened (still loading) fill it; fields a
+   * person already changed keep what they typed. The same values passed again as a new object change nothing.
+   */
   initialValues?: Partial<V>;
-  /** Called on every value or focus change, with `{ values, active }`. Debounce it into an autosave. */
+  /**
+   * Called when a person changes a value or the focus, with `{ values, active }`. Debounce it into an autosave. Never called when
+   * the form opens, after a submit, or when `initialValues` arrive, so it can't save values nobody typed.
+   */
   onSave?: (state: { values: V; active?: string }) => void;
   /** Shown in the footer after "Last saved", e.g. "2 minutes ago". */
   lastSaved?: ReactNode;
@@ -127,6 +133,11 @@ export interface WizardProps<V extends Values = Values> {
   children?: ReactNode;
 }
 
+/** A stable key for a set of values, so the same values in a new object count as unchanged. */
+const sameKey = (v: unknown) => {
+  if (v == null) return '';
+  try { return JSON.stringify(v); } catch { return v; }
+};
 const swalOpen = () => typeof document !== 'undefined' && !!document.querySelector('.swal2-container');
 const isValid = <V extends Values>(validate: ((values: V) => Errors) | undefined, values: V) => Object.keys(validate?.(values) ?? {}).length === 0;
 
@@ -272,6 +283,34 @@ function WizardRoot<V extends Values = Values>({
     onPreviewHiddenChange?.(next);
   };
   const [start] = useState(() => (initialValues ?? {}) as V);
+
+  // Autosave only sends what a person did. `known` is the last values the wizard set itself (the form opening, a submit, a brief
+  // that loads late) or sent to onSave, with the focused field. onSave fires only when the values or the focus differ from it.
+  // This compares values, not timing: react-final-form 7 calls FormSpy's onChange from an effect after the change, 6 during it.
+  // `settling` covers react-final-form 6, which calls onChange in the middle of the wizard's own change.
+  const known = useRef<{ key: unknown; active?: string }>({ key: sameKey(start) });
+  const settling = useRef(false);
+  const formApi = useRef<FormApi<V> | null>(null);
+  const silently = (change: () => void) => {
+    settling.current = true;
+    try { change(); } finally { settling.current = false; }
+    if (formApi.current) known.current = { key: sameKey(formApi.current.getState().values), active: known.current.active };
+  };
+
+  // A brief that arrives after the form opened (the app was still loading it) fills the form instead of being ignored. Fields
+  // a person already changed keep what they typed. The same values passed again as a new object change nothing.
+  const seen = useRef(sameKey(initialValues));
+  useEffect(() => {
+    const key = sameKey(initialValues);
+    const form = formApi.current;
+    if (key === seen.current || !form || initialValues == null) return;
+    seen.current = key;
+    silently(() => {
+      form.setConfig('keepDirtyOnReinitialize', true);
+      form.initialize(initialValues as V);
+      form.setConfig('keepDirtyOnReinitialize', false);
+    });
+  });
   const [page, setPage] = useState(0);
   const [blocked, setBlocked] = useState(false);
   const [travel, setTravel] = useState<'forward' | 'back' | null>(null);
@@ -314,7 +353,7 @@ function WizardRoot<V extends Values = Values>({
       // Never form.reset() here: it puts back the values the form opened with, and autosave (onSave) then saves those over
       // what was just submitted (live builder, 2026-11-25: submitted forms lost their values). A successful submit makes the
       // submitted values the new starting point (pristine, nothing lost); a failed one leaves the form as it is.
-      if (!failed) form.initialize(values);
+      if (!failed) silently(() => form.initialize(values));
       if (celebrate && !failed) setCelebrating(true);
       return data as any;
     }
@@ -330,6 +369,7 @@ function WizardRoot<V extends Values = Values>({
       onSubmit={handleSubmit as any}
       render={({ handleSubmit: submit, form, values, submitting }) => {
         latestValues.current = values;
+        formApi.current = form;
         const visible = visibleOf(values);
         const current = Math.min(page, Math.max(0, visible.length - 1));
         const reviewIndex = reviewOf(visible);
@@ -447,7 +487,12 @@ function WizardRoot<V extends Values = Values>({
             )}
             <KeepFieldState form={form as FormApi<any>} />
             {celebrate ? <WizardCelebration open={celebrating} onClose={() => setCelebrating(false)} {...(typeof celebrate === 'object' ? celebrate : {})} /> : null}
-            {onSave ? <FormSpy<V> subscription={{ active: true, values: true }} onChange={(st) => onSave({ values: st.values as V, active: st.active as string | undefined })} /> : null}
+            {onSave ? <FormSpy<V> subscription={{ active: true, values: true }} onChange={(st) => {
+              const now = { key: sameKey(st.values), active: st.active as string | undefined };
+              if (settling.current || (now.key === known.current.key && now.active === known.current.active)) return;
+              known.current = now;
+              onSave({ values: st.values as V, active: now.active });
+            }} /> : null}
           </form>
         );
       }}

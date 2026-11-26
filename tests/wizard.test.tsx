@@ -401,6 +401,82 @@ describe('Submit never wipes the form', () => {
   });
 });
 
+// Autosave only ever sends what a person did. The form opening, a submit, or the brief loading late must never trigger a
+// save, and data that loads late must never be lost (2026-11-26, after the 1.5.4 fix: "make sure it doesn't happen again").
+describe('Autosave only saves what a person changed', () => {
+  const Two = (p: Partial<WizardProps<Brief>>) => (
+    <Wizard<Brief> onSubmit={vi.fn()} {...p}>
+      <Wizard.Page label="Website"><Text name="name" label="Raffle name" /></Wizard.Page>
+      <Wizard.Page label="Prizes"><Text name="prize" label="Prize" /></Wizard.Page>
+    </Wizard>
+  );
+  const saved = { name: 'Sample Lottery', prize: 'Home', client: { name: 'Sample Foundation', province: 'BC' } };
+
+  it('stays quiet when the form opens', () => {
+    const onSave = vi.fn();
+    render(<Two onSave={onSave} initialValues={saved} />);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when moving between steps without a change', async () => {
+    const onSave = vi.fn();
+    render(<Two onSave={onSave} initialValues={saved} />);
+    await userEvent.click(step(/^Prizes/));
+    await userEvent.click(step(/^Website/));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('a brief that loads after the form opens fills it without a save; the next keystroke saves all of it', async () => {
+    const onSave = vi.fn();
+    const { rerender } = render(<Two onSave={onSave} />);
+    rerender(<Two onSave={onSave} initialValues={saved} />);
+    expect(screen.getByLabelText('Raffle name')).toHaveValue('Sample Lottery');
+    expect(onSave).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText('Raffle name'), '!');
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ values: { ...saved, name: 'Sample Lottery!' } }));
+  });
+
+  it('a late brief never overwrites what a person already typed', async () => {
+    const { rerender } = render(<Two initialValues={{}} />);
+    await userEvent.type(screen.getByLabelText('Raffle name'), 'Typed');
+    rerender(<Two initialValues={saved} />);
+    expect(screen.getByLabelText('Raffle name')).toHaveValue('Typed');
+    await userEvent.click(step(/^Prizes/));
+    expect(screen.getByLabelText('Prize')).toHaveValue('Home');
+  });
+
+  it('the same values passed again as a new object change nothing', async () => {
+    const onSave = vi.fn();
+    const { rerender } = render(<Two onSave={onSave} initialValues={{ ...saved }} />);
+    await userEvent.type(screen.getByLabelText('Raffle name'), '!');
+    const calls = onSave.mock.calls.length;
+    rerender(<Two onSave={onSave} initialValues={{ ...saved, client: { ...saved.client } }} />);
+    expect(screen.getByLabelText('Raffle name')).toHaveValue('Sample Lottery!');
+    expect(onSave).toHaveBeenCalledTimes(calls);
+  });
+
+  it('still saves every change a person makes, including changing a value back to how it opened', async () => {
+    const onSave = vi.fn();
+    render(<Two onSave={onSave} initialValues={saved} />);
+    const box = screen.getByLabelText('Raffle name');
+    await userEvent.type(box, '!');
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ values: expect.objectContaining({ name: 'Sample Lottery!' }) }));
+    await userEvent.type(box, '{Backspace}');
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ values: expect.objectContaining({ name: 'Sample Lottery' }) }));
+    await userEvent.clear(box);
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ values: expect.not.objectContaining({ name: expect.anything() }) }));
+  });
+
+  it('a submit never triggers a save', async () => {
+    const onSave = vi.fn();
+    render(<Brief onSave={onSave} start={{ draw_at: '2027-02-01', prize: 'Home' }} />);
+    await userEvent.click(step(/^Review/));
+    const calls = onSave.mock.calls.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(onSave).toHaveBeenCalledTimes(calls);
+  });
+});
+
 describe('Wizard keeps what people typed', () => {
   it('a value survives leaving its step and coming back (react-final-form 7 would reset it to the initial value)', async () => {
     render(<Brief start={{ draw_at: '' }} />);

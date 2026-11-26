@@ -497,7 +497,7 @@ Wizard handoff stay out (Export JSON modal, `getStatus`).
 - **The step bar on phones** scrolls sideways: the edge with more steps fades and shows an arrow (tap it to scroll), a mouse can drag the row, and the current step comes to the middle.
 - Same behaviour and props as V1 otherwise; switching is one prop.
 
-- **`Wizard` props, as today:** `onSubmit` (last visible step; afterwards the form keeps the submitted values and is never reset to `initialValues`, so autosave can't overwrite a submission), `initialValues`, `onSave({ values, active })` (every value or focus change), `lastSaved`, `isSaving`, `disabledAll` (no submit button), `isQaPage` (Review hidden; Complete form on the last step when `briefStatus` is 2), `briefStatus`, `user` (accepted, unused).
+- **`Wizard` props, as today:** `onSubmit` (last visible step; afterwards the form keeps the submitted values and is never reset to `initialValues`, so autosave can't overwrite a submission), `initialValues` (a brief that arrives after the form opened fills it; fields a person already changed keep what they typed; the same values in a new object change nothing), `onSave({ values, active })` (only when a person changes a value or the focus: never when the form opens, on a submit or when the brief loads), `lastSaved`, `isSaving`, `disabledAll` (no submit button), `isQaPage` (Review hidden; Complete form on the last step when `briefStatus` is 2), `briefStatus`, `user` (accepted, unused).
 - **New, optional:** `mutators` (merged with `arrayMutators`), `header(values)`, `notice(values)`, `backLabel`, `nextLabel`, `reviewLabel`, `submitLabel`, `completeLabel`, `onReviewBlocked` (instead of the inline message), `reviewUnlocked` (testing only: Review opens before every step is complete; Submit stays disabled until it is), `isSubmitBlocked` (default: a SweetAlert2 dialog is open), `stepsLabel`.
 - **`Wizard.Page`:** `validate(values)` (`{}` means complete), `hide(values)`, `children` (content, or `(mutators, values, changePage) => …`), plus `label` (the step's name) and `review` (marks the Review step; without it, the last visible step is Review unless `isQaPage`).
 - **Parts:** `WizardHeader` (`title`, `subtitle`, `logo`, the Raffle Nexus mark), `WizardDeadline` (`date`, `overdue`, `overdueMessage`), `WizardSection` (`title`, `tooltip` slot for `BriefToolTip`, `description`, `size`: `lg` = the app's h5, `md` = sub-1, `sm` = sub-2), and `WizardSteps` if you need the step bar on its own.
@@ -531,6 +531,8 @@ The steps of a builder are made of a few repeating patterns. These live in the m
 **Lists in react-final-form: edit items by id, not by index.** A `<Field name="ticket_packs[0].name">` keeps its field state when rows are removed or reordered, so values can land on the wrong row. Keep each item's fields controlled and write the whole array through a mutator, as the app's `setTicketPacks` / `setPrizes` / `setSlides` do (the demo's licences each hold their own packs, like `ticket_pack_groups`): `onChange={(e) => mutators.setTicketPacks(packs.map((p) => p.id === id ? { ...p, price: e.target.value } : p))}`. The demo's `ItemText` shows the pattern.
 
 **react-final-form 7.** Its fields reset to their initial value when they mount again, which would lose what people typed once they leave a step. The Wizard keeps every field it has seen registered until it unmounts, so values survive step changes on 6 and 7 alike.
+
+**Autosave never saves what a person didn't do.** On 2026-11-25 submitted setup forms on the live builder lost their values: the Wizard reset the form after Submit and autosave saved the old values over the submission (fixed in 1.5.4). Since 1.5.5 the Wizard remembers the last values it set itself or sent to `onSave`, and calls `onSave` only when the values or the focus differ. The tests "Submit never wipes the form" and "Autosave only saves what a person changed" guard this, on react-final-form 7 and 6 (`npm run test:compat`).
 
 ## Tokens
 
@@ -569,7 +571,7 @@ The same values are available in JavaScript (`import { tokens } from '@rafflenex
 ```sh
 npm install
 npm run dev        # demo page with every component, live from src/
-npm test           # unit tests, then build, then smoke tests on the built package
+npm test           # unit tests, the form tests on react-final-form 6 (test:compat), build, then smoke tests on the built package
 npm run test:watch # unit tests, re-run as you edit
 npm run build      # dist/: ESM, CommonJS, types, CSS, fonts, tokens.json
 ```

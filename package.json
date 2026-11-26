@@ -1,6 +1,6 @@
 {
   "name": "@rafflenexuscanada/design-system",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "description": "Raffle Nexus Canada design system (RNC V2.1): React components, design tokens and fonts, plus MUI form inputs for react-final-form and SweetAlert2 alert dialogs.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Raffle Nexus Canada",
@@ -93,8 +93,9 @@
     "generate": "node scripts/generate.mjs",
     "build": "npm run generate && tsup && node scripts/build-css.mjs",
     "typecheck": "npm run generate && tsc --noEmit",
-    "test": "npm run test:unit && npm run build && node scripts/smoke-test.mjs",
+    "test": "npm run test:unit && npm run test:compat && npm run build && node scripts/smoke-test.mjs",
     "test:unit": "vitest run",
+    "test:compat": "node scripts/test-compat.mjs",
     "test:watch": "vitest",
     "dev": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",

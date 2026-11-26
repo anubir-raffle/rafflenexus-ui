@@ -53,3 +53,4 @@ Thumbs.db
 demo/dist/
 .claude/worktrees/
 scripts/client-names.local.txt
+.compat/
